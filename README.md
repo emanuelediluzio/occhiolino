@@ -23,21 +23,22 @@ flowchart LR
 ```
 
 - **Memoria:** confronta ogni zona della foto con i pezzi buoni già visti. Può segnalare anche difetti nuovi.
-- **Testa difetti:** una piccola rete addestrata sulle foto difettose. Indica la posizione del difetto.
-- **Soglia:** scelta su foto separate, puntando a scartare al massimo il 5% dei pezzi buoni.
+- **Testa difetti:** una piccola rete addestrata sulle foto difettose, anche specchiate. Indica la posizione del difetto.
+- **Soglia:** scelta su foto separate, puntando a scartare al massimo il 5% dei pezzi buoni. Sul test se ne scarta un po' di più, perché la soglia si basa su sole 50 foto.
 
 ## Risultati
 
-![Difettosi non rilevati e buoni scartati, DINOv2 e DINOv3 a confronto](docs/risultati.png)
+![Difettosi non rilevati e buoni scartati, DINOv2, DINOv3 e versione finale a confronto](docs/risultati.png)
 
 Per ogni prodotto il test contiene 150 pezzi buoni e 60 difettosi. I valori sono la media di 3 addestramenti.
 
 | Prodotto | AUROC | Difettosi non rilevati | Buoni scartati |
 |---|---|---|---|
-| Scheda pcb3 | 98,7% | 6,1% | 2,4% |
-| Scheda pcb1 | 98,0% | 5,6% | 9,6% |
-| Anacardi | 97,7% | 7,2% | 8,4% |
-| Capsule | 94,1% | 19,4% | 7,8% |
+| Scheda pcb3 | 99,3% | 4,4% | 4,2% |
+| Scheda pcb1 | 98,4% | 5,0% | 9,6% |
+| Anacardi | 97,5% | 6,7% | 6,9% |
+| Capsule | 96,2% | 15,6% | 9,3% |
+| **Media** | **97,9%** | **7,9%** | **7,5%** |
 
 Su un Mac M1 una foto richiede circa 0,3-0,4 secondi.
 
@@ -47,7 +48,22 @@ Su un Mac M1 una foto richiede circa 0,3-0,4 secondi.
 - Con 60 difettosi per prodotto, differenze di pochi punti non sono significative.
 - Le capsule sono il caso più difficile: una ventina di pezzi per foto e difetti molto piccoli.
 - Con sole 5 foto difettose la testa è poco affidabile.
-<!-- RISOLUZIONE -->
+- Lo stesso test è servito a confrontare più versioni: prima di un uso reale va rifatto su foto nuove.
+
+### Cosa abbiamo provato sulle capsule
+
+AUROC sulle foto di validazione, media di 3 addestramenti dove non indicato.
+
+| Prova | AUROC | Esito |
+|---|---|---|
+| Versione di partenza | 94,2 | |
+| Risoluzione 1,3× | 94,4 | nessuna differenza |
+| Risoluzione 1,7× | 91,8 | peggiora |
+| Risoluzione 2×, a riquadri | 87,7 | peggiora |
+| **Foto specchiate** | **98,6** | **adottata** |
+| Foto specchiate + ultimi 2 strati di DINOv3 riaddestrati (2 addestramenti) | 98,2 (97,9 senza riaddestrarli) | guadagno minimo, scartata |
+
+È stato scartato anche il ritaglio delle singole capsule in base al colore: fondeva quelle vicine e ne spezzava altre.
 
 ## Installazione
 
@@ -72,17 +88,23 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 ## Uso
 
 ```bash
-.venv/bin/python -m qc.features            # estrae le feature, una volta sola (circa 5 GB di cache)
-.venv/bin/python -m qc.evaluate            # misura sul test
-.venv/bin/python -m qc.inspect fit cashew  # crea il modello finale di un prodotto
+.venv/bin/python -m qc.inspect fit cashew  # crea il modello di un prodotto (circa 1 minuto)
 .venv/bin/python -m qc.inspect run cashew foto.jpg --out results/demo
 ```
 
 Per ogni foto stampa verdetto, punteggio e tempo, e salva l'immagine con la zona sospetta:
 
 ```text
-NOK punteggio    9.73 (soglia 2.90) 398 ms  .../cashew/Data/Images/Anomaly/009.JPG
-OK  punteggio   -1.59 (soglia 2.90) 402 ms  .../cashew/Data/Images/Normal/099.JPG
+NOK punteggio   11.56 (soglia 2.96) 530 ms  .../cashew/Data/Images/Anomaly/009.JPG
+OK  punteggio   -1.29 (soglia 2.96) 424 ms  .../cashew/Data/Images/Normal/099.JPG
+```
+
+Per rifare le misure:
+
+```bash
+.venv/bin/python -m qc.train --test        # versione finale, circa 10 minuti
+.venv/bin/python -m qc.features            # confronto tra modelli: estrae le feature (circa 5 GB di cache)
+.venv/bin/python -m qc.evaluate            # poi misura; aggiungi --model dinov2-small a entrambi per DINOv2
 ```
 
 ## Struttura
@@ -92,8 +114,10 @@ OK  punteggio   -1.59 (soglia 2.90) 402 ms  .../cashew/Data/Images/Normal/099.JP
 | `qc/data.py` | Divide le foto in addestramento, validazione e test |
 | `qc/features.py` | Estrae le feature DINO |
 | `qc/models.py` | Memoria dei pezzi buoni e testa difetti |
-| `qc/evaluate.py` | Misura i risultati sul test |
-| `qc/resolution.py` | Confronta risoluzioni diverse |
+| `qc/train.py` | Addestra e misura la versione finale |
+| `qc/evaluate.py` | Confronta DINOv2 e DINOv3 |
+| `qc/resolution.py` | Esperimento: risoluzioni diverse |
+| `qc/finetune.py` | Esperimento: riaddestrare gli ultimi strati di DINOv3 |
 | `qc/inspect.py` | Crea il modello finale e ispeziona foto |
 | `qc/sheet.py` | Genera il foglio di esempi |
 

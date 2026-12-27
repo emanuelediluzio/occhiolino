@@ -11,28 +11,23 @@ import numpy as np
 import torch
 from PIL import Image
 
-from .data import ROOT, load_image
+from .data import ROOT, grid_for, load_image, load_split
 from .features import DEFAULT_MODEL, device, extract, load_backbone
-from .models import DefectHead, MemoryBank, train_head
+from .models import DefectHead, MemoryBank
+from .train import load_features, score_parts, train_product
 
-BANK_PATCHES = 60000
 
-
-def fit(cat, model):
-    z = np.load(ROOT / f"cache/{cat}_{model}.npz")
-    dev, part, y = device(), z["part"], z["label"]
-    grid = tuple(int(g) for g in z["masks"].shape[1:])
-    t = lambda k, sel: torch.from_numpy(z[k][sel]).to(dev)
-    bank = MemoryBank(t("feats", (part == "train") & ~y), BANK_PATCHES)
-    head = train_head(t("feats", part == "train"), t("masks", part == "train"), grid)
-    good = t("feats", (part == "val") & ~y)
-    with torch.inference_mode():
-        s = [bank.score(bank.maps(good)), head.score(head(good, grid))]
-    stats = [(float(x.mean()), float(x.std())) for x in s]
-    total = sum((x - m) / d for x, (m, d) in zip(s, stats))
-    thr = float(np.quantile(total.cpu().numpy(), 0.95, method="higher"))
+def fit(cat, name):
+    model, split = load_backbone(name), load_split(cat)
+    grid = grid_for(split["train"][0][0])
+    bank, (head,) = train_product(model, split["train"], grid)
+    good = [it for it in split["val"] if it[1] is None]
+    s = score_parts(bank, [head], load_features(model, good, grid)[0], grid)
+    stats = [(float(c.mean()), float(c.std())) for c in s.T]
+    total = sum((c - m) / d for c, (m, d) in zip(s.T, stats))
+    thr = float(np.quantile(total, 0.95, method="higher"))
     out = ROOT / f"models/{cat}.pt"
-    torch.save({"model": model, "grid": grid, "bank": bank.bank.half().cpu(), "head": head.cpu().state_dict(),
+    torch.save({"model": name, "grid": grid, "bank": bank.bank.half().cpu(), "head": head.cpu().state_dict(),
                 "stats": stats, "threshold": thr}, out)
     print(f"salvato {out}, soglia {thr:.2f}")
 
