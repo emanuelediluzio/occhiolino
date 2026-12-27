@@ -1,0 +1,132 @@
+[
+ {
+  "category": "cashew",
+  "method": "memoria",
+  "n_bad": 0,
+  "seed": 0,
+  "auroc": 0.9714444444444443,
+  "missed": 0.11666666666666667,
+  "false_reject": 0.08,
+  "pixel_ap": 0.5940096767205243
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.9316666666666666,
+  "missed": 0.1,
+  "false_reject": 0.10666666666666667,
+  "pixel_ap": 0.14242507739541949
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.9667777777777778,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.13333333333333333,
+  "pixel_ap": 0.14242507739541949
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.7781111111111111,
+  "missed": 0.5,
+  "false_reject": 0.06,
+  "pixel_ap": 0.7751401064635398
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.9568888888888889,
+  "missed": 0.26666666666666666,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.7751401064635398
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.8222222222222223,
+  "missed": 0.45,
+  "false_reject": 0.08,
+  "pixel_ap": 0.7286991993917472
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.9583333333333333,
+  "missed": 0.18333333333333332,
+  "false_reject": 0.06666666666666667,
+  "pixel_ap": 0.7286991993917472
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.9415555555555556,
+  "missed": 0.16666666666666666,
+  "false_reject": 0.06,
+  "pixel_ap": 0.7307493212364801
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.9746666666666666,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.1,
+  "pixel_ap": 0.7307493212364801
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.9631111111111111,
+  "missed": 0.15,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.7658558407743009
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.979,
+  "missed": 0.05,
+  "false_reject": 0.08,
+  "pixel_ap": 0.7658558407743009
+ },
+ {
+  "category": "cashew",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9482222222222222,
+  "missed": 0.2,
+  "false_reject": 0.06,
+  "pixel_ap": 0.680100104812506
+ },
+ {
+  "category": "cashew",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9766666666666667,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.07333333333333333,
+  "pixel_ap": 0.680100104812506
+ }
+]

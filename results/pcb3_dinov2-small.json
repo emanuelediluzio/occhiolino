@@ -1,0 +1,132 @@
+[
+ {
+  "category": "pcb3",
+  "method": "memoria",
+  "n_bad": 0,
+  "seed": 0,
+  "auroc": 0.9428888888888889,
+  "missed": 0.38333333333333336,
+  "false_reject": 0.02666666666666667,
+  "pixel_ap": 0.28454757237885786
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.9428888888888889,
+  "missed": 0.21666666666666667,
+  "false_reject": 0.08666666666666667,
+  "pixel_ap": 0.4944257327330765
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.9813333333333334,
+  "missed": 0.11666666666666667,
+  "false_reject": 0.04666666666666667,
+  "pixel_ap": 0.4944257327330765
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.7114444444444445,
+  "missed": 0.5166666666666667,
+  "false_reject": 0.07333333333333333,
+  "pixel_ap": 0.1529870885365902
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.886,
+  "missed": 0.2833333333333333,
+  "false_reject": 0.06,
+  "pixel_ap": 0.1529870885365902
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.7376666666666667,
+  "missed": 0.6166666666666667,
+  "false_reject": 0.04,
+  "pixel_ap": 0.31190300083267536
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.9073333333333333,
+  "missed": 0.4,
+  "false_reject": 0.02666666666666667,
+  "pixel_ap": 0.31190300083267536
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.9856666666666667,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.5712932452467007
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.9944444444444445,
+  "missed": 0.03333333333333333,
+  "false_reject": 0.02,
+  "pixel_ap": 0.5712932452467007
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.9852222222222222,
+  "missed": 0.06666666666666667,
+  "false_reject": 0.08,
+  "pixel_ap": 0.5614858902399028
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.9905555555555555,
+  "missed": 0.05,
+  "false_reject": 0.02,
+  "pixel_ap": 0.5614858902399028
+ },
+ {
+  "category": "pcb3",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9814444444444446,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.5704500024917684
+ },
+ {
+  "category": "pcb3",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9877777777777778,
+  "missed": 0.05,
+  "false_reject": 0.02666666666666667,
+  "pixel_ap": 0.5704500024917684
+ }
+]

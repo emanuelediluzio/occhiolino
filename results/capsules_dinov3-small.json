@@ -1,0 +1,132 @@
+[
+ {
+  "category": "capsules",
+  "method": "memoria",
+  "n_bad": 0,
+  "seed": 0,
+  "auroc": 0.9043333333333333,
+  "missed": 0.3,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.2847861286560175
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.8808888888888888,
+  "missed": 0.26666666666666666,
+  "false_reject": 0.07333333333333333,
+  "pixel_ap": 0.8399549069677481
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 0,
+  "auroc": 0.9235555555555555,
+  "missed": 0.23333333333333334,
+  "false_reject": 0.05333333333333334,
+  "pixel_ap": 0.8399549069677481
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.805,
+  "missed": 0.36666666666666664,
+  "false_reject": 0.09333333333333334,
+  "pixel_ap": 0.7147004573474134
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 1,
+  "auroc": 0.9166666666666667,
+  "missed": 0.26666666666666666,
+  "false_reject": 0.08,
+  "pixel_ap": 0.7147004573474134
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.8357777777777778,
+  "missed": 0.4,
+  "false_reject": 0.04,
+  "pixel_ap": 0.8154046066363532
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 5,
+  "seed": 2,
+  "auroc": 0.923111111111111,
+  "missed": 0.23333333333333334,
+  "false_reject": 0.08,
+  "pixel_ap": 0.8154046066363532
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.8912222222222222,
+  "missed": 0.26666666666666666,
+  "false_reject": 0.08,
+  "pixel_ap": 0.8967352248710084
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 0,
+  "auroc": 0.9384444444444444,
+  "missed": 0.18333333333333332,
+  "false_reject": 0.08,
+  "pixel_ap": 0.8967352248710084
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.8923333333333334,
+  "missed": 0.2833333333333333,
+  "false_reject": 0.06666666666666667,
+  "pixel_ap": 0.8933225540938021
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 1,
+  "auroc": 0.941,
+  "missed": 0.21666666666666667,
+  "false_reject": 0.08,
+  "pixel_ap": 0.8933225540938021
+ },
+ {
+  "category": "capsules",
+  "method": "testa",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9067777777777778,
+  "missed": 0.2833333333333333,
+  "false_reject": 0.06,
+  "pixel_ap": 0.8938748853350748
+ },
+ {
+  "category": "capsules",
+  "method": "insieme",
+  "n_bad": 20,
+  "seed": 2,
+  "auroc": 0.9436666666666667,
+  "missed": 0.18333333333333332,
+  "false_reject": 0.07333333333333333,
+  "pixel_ap": 0.8938748853350748
+ }
+]

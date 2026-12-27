@@ -1,0 +1,8 @@
+.venv/
+data/
+models/
+cache/
+__pycache__/
+results/demo/
+results/esempi.jpg
+.DS_Store
