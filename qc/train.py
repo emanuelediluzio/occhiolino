@@ -25,7 +25,7 @@ def load_features(model, items, grid, flips=((),)):
     """Una lista di feature per ogni variante specchiata delle foto."""
     out = [[] for _ in flips]
     with ThreadPoolExecutor(4) as pool:
-        images = pool.map(lambda it: load_image(it[0], grid, model.config.patch_size), items)
+        images = pool.map(lambda it: load_image(it[0], grid, model.config.patch_size, *it[2:]), items)
         for i in range(0, len(items), 4):
             x = torch.from_numpy(np.stack([next(images) for _ in items[i:i + 4]])).to(device())
             for o, axes in zip(out, flips):
@@ -56,8 +56,8 @@ def refine_head(head, variants, masks, y, grid, steps=100, seed=0, lr=2e-4):
 
 
 def train_product(model, train, grid, seeds=(0,)):
-    y = np.array([m is not None for _, m in train])
-    masks = torch.from_numpy(np.stack([load_mask(m, grid) for _, m in train])).to(device())
+    y = np.array([it[1] is not None for it in train])
+    masks = torch.from_numpy(np.stack([load_mask(it[1], grid, *it[2:]) for it in train])).to(device())
     variants = load_features(model, train, grid, FLIPS)
     bank = MemoryBank(variants[0][torch.from_numpy(~y).to(device())])
     heads = [refine_head(train_head(variants[0], masks, grid, seed=s), variants, masks, y, grid, seed=s) for s in seeds]

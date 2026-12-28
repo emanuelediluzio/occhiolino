@@ -1,0 +1,26 @@
+[
+ {
+  "category": "candle",
+  "method": "0 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9841111111111112,
+  "missed": 0.05,
+  "false_reject": 0.08666666666666667
+ },
+ {
+  "category": "candle",
+  "method": "5 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9874444444444445,
+  "missed": 0.016666666666666666,
+  "false_reject": 0.18
+ },
+ {
+  "category": "candle",
+  "method": "20 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9834444444444443,
+  "missed": 0.05,
+  "false_reject": 0.12
+ }
+]

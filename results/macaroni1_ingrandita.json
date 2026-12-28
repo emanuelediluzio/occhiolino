@@ -1,0 +1,26 @@
+[
+ {
+  "category": "macaroni1",
+  "method": "0 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9954444444444444,
+  "missed": 0.0,
+  "false_reject": 0.04666666666666667
+ },
+ {
+  "category": "macaroni1",
+  "method": "5 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9992222222222222,
+  "missed": 0.0,
+  "false_reject": 0.08666666666666667
+ },
+ {
+  "category": "macaroni1",
+  "method": "20 difettosi",
+  "wrong_count": 0,
+  "auroc": 0.9992222222222222,
+  "missed": 0.0,
+  "false_reject": 0.02666666666666667
+ }
+]

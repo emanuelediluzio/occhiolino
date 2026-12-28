@@ -38,6 +38,9 @@ NAMES = {"pcb1": "Scheda pcb1", "pcb2": "Scheda pcb2", "pcb3": "Scheda pcb3", "p
 USED = {"0 difettosi, memoria+base": ("solo pezzi buoni", "#c3cad3"), "5 difettosi, senza base": ("+ 5 difettosi", "#7ba4f4"),
         "20 difettosi, senza base": ("+ 20 difettosi", "#1d4ed8")}
 rows = {(r["category"], r["method"]): 100 * r["missed"] for r in json.loads((ROOT / "results/generica_test.json").read_text())}
+for c in ("macaroni1", "macaroni2", "candle"):  # qui si attiva l'ingrandimento dei pezzi
+    zoom = {r["method"]: 100 * r["missed"] for r in json.loads((ROOT / f"results/{c}_ingrandita.json").read_text())}
+    rows |= {(c, m): zoom[m.split(",")[0]] for m in USED}
 order = sorted(NAMES, key=lambda c: rows[c, "20 difettosi, senza base"])
 fig, ax = plt.subplots(figsize=(10, 7))
 for j, (m, (name, color)) in enumerate(USED.items()):

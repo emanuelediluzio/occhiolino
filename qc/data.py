@@ -43,19 +43,20 @@ def grid_for(path, tokens=TOKENS):
     return max(1, round(h * s)), max(1, round(w * s))
 
 
-def load_image(path, grid, patch):
-    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB").resize((grid[1] * patch, grid[0] * patch), Image.BICUBIC)
+def load_image(path, grid, patch, box=None):
+    """box: riquadro in pixel da ingrandire, altrimenti la foto intera."""
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB").resize((grid[1] * patch, grid[0] * patch), Image.BICUBIC, box)
     x = np.asarray(im, np.float32) / 255
     x = (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
     return x.transpose(2, 0, 1).astype(np.float32)
 
 
-def load_mask(path, grid):
+def load_mask(path, grid, box=None):
     """Frazione di ogni patch coperta dal difetto (0 se la foto e' buona)."""
     if path is None:
         return np.zeros(grid, np.float32)
     m = Image.fromarray(((np.asarray(Image.open(path)) > 0) * 255).astype(np.uint8))
-    return np.asarray(m.resize((grid[1], grid[0]), Image.BOX), np.float32) / 255
+    return np.asarray(m.resize((grid[1], grid[0]), Image.BOX, box), np.float32) / 255
 
 
 def list_photos(folder):

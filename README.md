@@ -75,9 +75,28 @@ Test su 12 prodotti, ciascuno con 150 pezzi buoni e 60 difettosi mai visti. Memo
 
 | Foto difettose fornite | AUROC | Difettosi non rilevati | Buoni scartati |
 |---|---|---|---|
-| Nessuna | 93,7% | 22,6% | 6,9% |
-| 5 | 96,2% | 16,2% | 6,4% |
-| **20** | **97,8%** | **8,6%** | **6,8%** |
+| Nessuna | 96,2% | 15,6% | 7,1% |
+| 5 | 98,1% | 9,7% | 6,9% |
+| **20** | **98,7%** | **6,2%** | **6,3%** |
+
+### Pezzi piccoli: ingrandirli uno a uno
+
+![Maccheroni: a sinistra in verde il difetto vero, a destra in rosso la zona trovata](docs/maccheroni.jpg)
+
+Sui maccheroni il difetto tipico è più piccolo di uno dei quadratini analizzati da DINOv3. Se le foto buone contengono sempre lo stesso numero di pezzi (da 2 a 12), piccoli e separati, Occhiolino li ritaglia e li ingrandisce da solo. In quel caso segnala come NOK anche una foto con un pezzo in meno o in più.
+
+Difettosi non rilevati / buoni scartati, sul test:
+
+| Prodotto | Foto difettose | Foto intera | Pezzi ingranditi |
+|---|---|---|---|
+| Maccheroni 1 | nessuna | 63% / 4% | **0% / 5%** |
+| | 20 | 15% / 3% | **0% / 3%** |
+| Maccheroni 2 | nessuna | 75% / 6% | **65% / 5%** |
+| | 20 | 20% / 13% | **13% / 4%** |
+| Candele | nessuna | 17% / 7% | **5% / 9%** |
+| | 20 | 12% / 9% | 5% / 12% |
+
+Non si attiva sulle capsule (numero variabile, spesso a contatto) né sui prodotti con un solo pezzo grande. Se si attiva, una foto richiede circa 0,7-0,9 secondi.
 
 ### Quanto serve la base generica
 
@@ -89,12 +108,14 @@ Per misurarla, ogni famiglia di prodotti è stata esclusa dall'addestramento del
 | 5 | **96,2** → 95,9 | 16,2 → 14,9 | 6,4 → 8,1 |
 | 20 | **97,8** → 97,4 | **8,6** → 11,1 | 6,8 → 7,1 |
 
-Il vantaggio è piccolo e viene soprattutto dai maccheroni, quindi la base si usa solo quando non ci sono abbastanza difettosi. A rendere il sistema generico è soprattutto DINOv3 con la memoria dei pezzi buoni.
+Misure su foto intere, senza ingrandimento. Il vantaggio è piccolo e viene soprattutto dai maccheroni, quindi la base si usa solo quando non ci sono abbastanza difettosi. A rendere il sistema generico è soprattutto DINOv3 con la memoria dei pezzi buoni.
 
 ### Limiti
 
 - È un prototipo, **non è pronto per la produzione**.
-- Con difetti minuscoli e molti pezzi per foto va male: sui maccheroni 2, senza foto difettose, ne perde il 75%; con 20 ne perde il 20%.
+- I casi più difficili restano i maccheroni 2 (disposti in modo casuale: senza foto difettose ne perde il 65%, con 20 il 13%), le capsule e la scheda pcb2.
+- Sulle candele scarta troppi pezzi buoni: dal 9% al 18%.
+- L'ingrandimento richiede sfondo uniforme e pezzi che non si toccano. Un frammento molto piccolo può essere ignorato.
 - Con 60 difettosi per prodotto, differenze di pochi punti non sono significative.
 - La scelta di usare la base solo senza difettosi è stata presa guardando questo test, che per quattro prodotti era già servito a confrontare versioni precedenti. Prima di un uso reale va rifatto su foto nuove.
 - Tutte le foto vengono da un solo dataset. Su prodotti molto diversi può andare peggio.
@@ -146,6 +167,7 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 .venv/bin/python -m qc.generic cache       # prepara i 12 prodotti (circa 15 minuti, 5 GB di cache)
 .venv/bin/python -m qc.generic test        # test con famiglie escluse (circa 30 minuti)
 .venv/bin/python -m qc.generic build       # ricrea base/base.pt
+.venv/bin/python -m qc.zoom_test macaroni1 macaroni2 candle   # pezzi ingranditi (circa 20 minuti)
 .venv/bin/python -m qc.train --test        # quattro prodotti, 3 addestramenti (circa 10 minuti)
 .venv/bin/python -m qc.features            # confronto DINOv2/DINOv3: estrae le feature (circa 5 GB)
 .venv/bin/python -m qc.evaluate            # poi misura; --model dinov2-small a entrambi per DINOv2
@@ -159,6 +181,8 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 | `qc/features.py` | Estrae le feature DINO |
 | `qc/models.py` | Memoria dei pezzi buoni e testa difetti |
 | `qc/generic.py` | Base generica: addestramento e test con famiglie escluse |
+| `qc/pieces.py` | Trova e ingrandisce i pezzi separati |
+| `qc/zoom_test.py` | Test dell'ingrandimento |
 | `qc/segna.py` | Pagina per segnare i difetti sulle proprie foto |
 | `qc/train.py` | Addestra la testa di un prodotto |
 | `qc/evaluate.py` | Confronta DINOv2 e DINOv3 |
