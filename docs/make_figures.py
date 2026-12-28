@@ -30,4 +30,27 @@ for ax, key, title in zip(axes, ("missed", "false_reject"), ("Difettosi non rile
 axes[0].invert_yaxis()
 axes[1].legend(frameon=False, loc="lower right")
 fig.tight_layout()
+fig.savefig(ROOT / "docs/confronto-modelli.png", dpi=170, facecolor="white")
+
+NAMES = {"pcb1": "Scheda pcb1", "pcb2": "Scheda pcb2", "pcb3": "Scheda pcb3", "pcb4": "Scheda pcb4", "capsules": "Capsule",
+         "cashew": "Anacardi", "candle": "Candele", "macaroni1": "Maccheroni 1", "macaroni2": "Maccheroni 2",
+         "chewinggum": "Gomme", "fryum": "Snack", "pipe_fryum": "Snack a tubo"}
+USED = {"0 difettosi, memoria+base": ("solo pezzi buoni", "#c3cad3"), "5 difettosi, senza base": ("+ 5 difettosi", "#7ba4f4"),
+        "20 difettosi, senza base": ("+ 20 difettosi", "#1d4ed8")}
+rows = {(r["category"], r["method"]): 100 * r["missed"] for r in json.loads((ROOT / "results/generica_test.json").read_text())}
+order = sorted(NAMES, key=lambda c: rows[c, "20 difettosi, senza base"])
+fig, ax = plt.subplots(figsize=(10, 7))
+for j, (m, (name, color)) in enumerate(USED.items()):
+    y, v = np.arange(len(order)) + (j - 1) * 0.27, [rows[c, m] for c in order]
+    ax.barh(y, v, 0.25, color=color, label=name)
+    for a, b in zip(y, v):
+        ax.text(b + 0.6, a, f"{b:.0f}", va="center", fontsize=8.5)
+ax.set_yticks(range(len(order)), [NAMES[c] for c in order])
+ax.set_title("Difettosi non rilevati (%), su 60 per prodotto", fontsize=11, loc="left")
+ax.xaxis.set_visible(False)
+ax.tick_params(left=False)
+ax.spines[:].set_visible(False)
+ax.invert_yaxis()
+ax.legend(frameon=False, loc="upper right")
+fig.tight_layout()
 fig.savefig(ROOT / "docs/risultati.png", dpi=170, facecolor="white")

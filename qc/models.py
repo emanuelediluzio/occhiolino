@@ -37,9 +37,9 @@ class MemoryBank:
 class DefectHead(nn.Module):
     TOP = 0.002
 
-    def __init__(self, dim=1152, hidden=128):
+    def __init__(self, dim=1152, hidden=128, drop=0.1):
         super().__init__()
-        self.net = nn.Sequential(nn.Dropout2d(0.1), nn.Conv2d(dim, hidden, 1), nn.GELU(),
+        self.net = nn.Sequential(nn.Dropout2d(drop), nn.Conv2d(dim, hidden, 1), nn.GELU(),
                                  nn.Conv2d(hidden, hidden, 3, padding=1), nn.GELU(), nn.Conv2d(hidden, 1, 1))
 
     def forward(self, feats, grid):

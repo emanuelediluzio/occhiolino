@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES = ["pcb1", "pcb3", "cashew", "capsules"]
@@ -38,13 +38,13 @@ def load_split(category, seed=0):
 
 def grid_for(path, tokens=TOKENS):
     """Griglia di patch (righe, colonne) che rispetta le proporzioni della foto."""
-    w, h = Image.open(path).size
+    w, h = ImageOps.exif_transpose(Image.open(path)).size
     s = tokens / max(w, h)
     return max(1, round(h * s)), max(1, round(w * s))
 
 
 def load_image(path, grid, patch):
-    im = Image.open(path).convert("RGB").resize((grid[1] * patch, grid[0] * patch), Image.BICUBIC)
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB").resize((grid[1] * patch, grid[0] * patch), Image.BICUBIC)
     x = np.asarray(im, np.float32) / 255
     x = (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
     return x.transpose(2, 0, 1).astype(np.float32)
@@ -56,3 +56,25 @@ def load_mask(path, grid):
         return np.zeros(grid, np.float32)
     m = Image.fromarray(((np.asarray(Image.open(path)) > 0) * 255).astype(np.uint8))
     return np.asarray(m.resize((grid[1], grid[0]), Image.BOX), np.float32) / 255
+
+
+def list_photos(folder):
+    ext = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    return sorted(p for p in Path(folder).glob("*") if p.suffix.lower() in ext) if Path(folder).is_dir() else []
+
+
+def mask_path(folder, photo):
+    return Path(folder) / "maschere" / f"{Path(photo).stem}.png"
+
+
+def load_folder(folder, seed=0):
+    """Foto proprie: buoni/ obbligatoria, difettosi/ + maschere/ facoltative.
+
+    Un terzo dei buoni resta fuori dalla memoria e serve a fissare la soglia.
+    """
+    good = list_photos(Path(folder) / "buoni")
+    bad = [(p, mask_path(folder, p)) for p in list_photos(Path(folder) / "difettosi")]
+    good = [good[i] for i in np.random.default_rng(seed).permutation(len(good))]
+    n_cal = len(good) // 3
+    marked = [(p, m) for p, m in bad if m.exists()]
+    return {"train_good": good[n_cal:], "cal_good": good[:n_cal], "bad": marked, "unmarked": len(bad) - len(marked)}

@@ -1,6 +1,6 @@
 # 😉 Occhiolino
 
-**Controllo qualità visivo che impara da poche foto.** Gli mostri 50 pezzi buoni e 20 difettosi, lui risponde **OK** o **NOK** e indica dove si trova il difetto.
+**Controllo qualità visivo generico, da adattare al proprio prodotto con poche foto.** Gli mostri i pezzi buoni e, se li hai, qualche difettoso: lui risponde **OK** o **NOK** e indica dove si trova il difetto.
 
 Usa [DINOv3](https://ai.meta.com/dinov3/) di Meta e gira in locale: le foto non lasciano il computer.
 
@@ -8,13 +8,54 @@ Usa [DINOv3](https://ai.meta.com/dinov3/) di Meta e gira in locale: le foto non 
 
 *Foto di test mai usate in addestramento. In verde il difetto segnato a mano, in rosso la zona trovata da Occhiolino.*
 
+## Usalo sul tuo prodotto
+
+Dopo l'[installazione](#installazione), metti le foto in una cartella:
+
+```text
+mio_prodotto/
+  buoni/        almeno 15 foto, meglio 75 o più
+  difettosi/    facoltativa: da 5 foto in su, meglio 20
+```
+
+**1. Segna i difetti** (solo se hai foto difettose). Si apre una pagina nel browser: trascini un rettangolo su ogni difetto.
+
+```bash
+.venv/bin/python -m qc.segna mio_prodotto
+```
+
+![Pagina per segnare i difetti](docs/segna.jpg)
+
+**2. Crea il modello.** Richiede circa 1 minuto.
+
+```bash
+.venv/bin/python -m qc.inspect fit mio_prodotto
+```
+
+**3. Controlla nuove foto.**
+
+```bash
+.venv/bin/python -m qc.inspect run mio_prodotto foto.jpg --out risultati/
+```
+
+```text
+NOK punteggio   11.56 (soglia 2.96) 536 ms  .../009.JPG
+OK  punteggio   -1.29 (soglia 2.96) 425 ms  .../099.JPG
+```
+
+**Consigli per le foto**
+
+- Stessa inquadratura e stesse proporzioni per tutte.
+- Foto buone **varie**: giorni, luci e lotti diversi. In una prova con 45 foto consecutive ha poi scartato 4 pezzi buoni su 8, presi da un altro punto della serie.
+- Tieni da parte qualche foto, buona e difettosa, per verificare il risultato.
+
 ## Come funziona
 
 ```mermaid
 flowchart LR
     A[Foto] --> B[DINOv3-small<br/>congelato]
-    B --> C[Memoria<br/>50 pezzi buoni]
-    B --> D[Testa difetti<br/>20 pezzi difettosi]
+    B --> C[Memoria<br/>pezzi buoni]
+    B --> D[Testa difetti]
     C -->|quanto è insolito| E[Somma dei punteggi]
     D -->|quanto somiglia a un difetto| E
     E --> F{Sopra soglia?}
@@ -23,32 +64,48 @@ flowchart LR
 ```
 
 - **Memoria:** confronta ogni zona della foto con i pezzi buoni già visti. Può segnalare anche difetti nuovi.
-- **Testa difetti:** una piccola rete addestrata sulle foto difettose, anche specchiate. Indica la posizione del difetto.
-- **Soglia:** scelta su foto separate, puntando a scartare al massimo il 5% dei pezzi buoni. Sul test se ne scarta un po' di più, perché la soglia si basa su sole 50 foto.
+- **Testa difetti:** una piccola rete che indica la posizione del difetto. Con meno di 5 difettosi segnati è quella **generica** (`base/base.pt`), addestrata su 12 prodotti. Da 5 in su è addestrata sul tuo prodotto.
+- **Soglia:** scelta su foto buone tenute fuori dalla memoria, puntando a scartarne al massimo il 5%.
 
 ## Risultati
 
-![Difettosi non rilevati e buoni scartati, DINOv2, DINOv3 e versione finale a confronto](docs/risultati.png)
+![Difettosi non rilevati per prodotto, con 0, 5 e 20 foto difettose](docs/risultati.png)
 
-Per ogni prodotto il test contiene 150 pezzi buoni e 60 difettosi. I valori sono la media di 3 addestramenti.
+Test su 12 prodotti, ciascuno con 150 pezzi buoni e 60 difettosi mai visti. Memoria di 50 foto buone, soglia su altre 50, un solo addestramento per prodotto.
 
-| Prodotto | AUROC | Difettosi non rilevati | Buoni scartati |
+| Foto difettose fornite | AUROC | Difettosi non rilevati | Buoni scartati |
 |---|---|---|---|
-| Scheda pcb3 | 99,3% | 4,4% | 4,2% |
-| Scheda pcb1 | 98,4% | 5,0% | 9,6% |
-| Anacardi | 97,5% | 6,7% | 6,9% |
-| Capsule | 96,2% | 15,6% | 9,3% |
-| **Media** | **97,9%** | **7,9%** | **7,5%** |
+| Nessuna | 93,7% | 22,6% | 6,9% |
+| 5 | 96,2% | 16,2% | 6,4% |
+| **20** | **97,8%** | **8,6%** | **6,8%** |
 
-Su un Mac M1 una foto richiede circa 0,3-0,4 secondi.
+### Quanto serve la base generica
+
+Per misurarla, ogni famiglia di prodotti è stata esclusa dall'addestramento della sua base: le quattro schede insieme, i due maccheroni insieme, i due snack insieme.
+
+| Foto difettose | AUROC senza base → con base | Non rilevati senza → con | Buoni scartati senza → con |
+|---|---|---|---|
+| Nessuna | 93,0 → **93,7** | 24,2 → **22,6** | 6,1 → 6,9 |
+| 5 | **96,2** → 95,9 | 16,2 → 14,9 | 6,4 → 8,1 |
+| 20 | **97,8** → 97,4 | **8,6** → 11,1 | 6,8 → 7,1 |
+
+Il vantaggio è piccolo e viene soprattutto dai maccheroni, quindi la base si usa solo quando non ci sono abbastanza difettosi. A rendere il sistema generico è soprattutto DINOv3 con la memoria dei pezzi buoni.
 
 ### Limiti
 
 - È un prototipo, **non è pronto per la produzione**.
+- Con difetti minuscoli e molti pezzi per foto va male: sui maccheroni 2, senza foto difettose, ne perde il 75%; con 20 ne perde il 20%.
 - Con 60 difettosi per prodotto, differenze di pochi punti non sono significative.
-- Le capsule sono il caso più difficile: una ventina di pezzi per foto e difetti molto piccoli.
-- Con sole 5 foto difettose la testa è poco affidabile.
-- Lo stesso test è servito a confrontare più versioni: prima di un uso reale va rifatto su foto nuove.
+- La scelta di usare la base solo senza difettosi è stata presa guardando questo test, che per quattro prodotti era già servito a confrontare versioni precedenti. Prima di un uso reale va rifatto su foto nuove.
+- Tutte le foto vengono da un solo dataset. Su prodotti molto diversi può andare peggio.
+
+Su un Mac M1 una foto richiede circa 0,3-0,5 secondi.
+
+### DINOv2 o DINOv3
+
+Prove su quattro prodotti con 20 difettosi, media di 3 addestramenti.
+
+![DINOv2, DINOv3 e foto specchiate a confronto](docs/confronto-modelli.png)
 
 ### Cosa abbiamo provato sulle capsule
 
@@ -76,35 +133,22 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/hf download facebook/dinov3-vits16-pretrain-lvd1689m --local-dir models/dinov3-small
 ```
 
-Dataset (1,9 GB da scaricare, circa 780 MB su disco per i quattro prodotti):
+Per usarlo sulle tue foto basta questo. Il dataset serve solo per rifare le misure (1,9 GB):
 
 ```bash
 mkdir -p data/visa
-curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar | tar -xf - -C data/visa --include='*pcb1/*' --include='*pcb3/*' --include='*cashew/*' --include='*capsules/*'
+curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar | tar -xf - -C data/visa
 ```
 
-`--include` funziona con il `tar` di macOS. Su Linux usa `--wildcards` seguito dai quattro percorsi.
-
-## Uso
+## Rifare le misure
 
 ```bash
-.venv/bin/python -m qc.inspect fit cashew  # crea il modello di un prodotto (circa 1 minuto)
-.venv/bin/python -m qc.inspect run cashew foto.jpg --out results/demo
-```
-
-Per ogni foto stampa verdetto, punteggio e tempo, e salva l'immagine con la zona sospetta:
-
-```text
-NOK punteggio   11.56 (soglia 2.96) 530 ms  .../cashew/Data/Images/Anomaly/009.JPG
-OK  punteggio   -1.29 (soglia 2.96) 424 ms  .../cashew/Data/Images/Normal/099.JPG
-```
-
-Per rifare le misure:
-
-```bash
-.venv/bin/python -m qc.train --test        # versione finale, circa 10 minuti
-.venv/bin/python -m qc.features            # confronto tra modelli: estrae le feature (circa 5 GB di cache)
-.venv/bin/python -m qc.evaluate            # poi misura; aggiungi --model dinov2-small a entrambi per DINOv2
+.venv/bin/python -m qc.generic cache       # prepara i 12 prodotti (circa 15 minuti, 5 GB di cache)
+.venv/bin/python -m qc.generic test        # test con famiglie escluse (circa 30 minuti)
+.venv/bin/python -m qc.generic build       # ricrea base/base.pt
+.venv/bin/python -m qc.train --test        # quattro prodotti, 3 addestramenti (circa 10 minuti)
+.venv/bin/python -m qc.features            # confronto DINOv2/DINOv3: estrae le feature (circa 5 GB)
+.venv/bin/python -m qc.evaluate            # poi misura; --model dinov2-small a entrambi per DINOv2
 ```
 
 ## Struttura
@@ -114,7 +158,9 @@ Per rifare le misure:
 | `qc/data.py` | Divide le foto in addestramento, validazione e test |
 | `qc/features.py` | Estrae le feature DINO |
 | `qc/models.py` | Memoria dei pezzi buoni e testa difetti |
-| `qc/train.py` | Addestra e misura la versione finale |
+| `qc/generic.py` | Base generica: addestramento e test con famiglie escluse |
+| `qc/segna.py` | Pagina per segnare i difetti sulle proprie foto |
+| `qc/train.py` | Addestra la testa di un prodotto |
 | `qc/evaluate.py` | Confronta DINOv2 e DINOv3 |
 | `qc/resolution.py` | Esperimento: risoluzioni diverse |
 | `qc/finetune.py` | Esperimento: riaddestrare gli ultimi strati di DINOv3 |
@@ -124,5 +170,5 @@ Per rifare le misure:
 ## Licenze e crediti
 
 - **Foto:** dataset [VisA](https://github.com/amazon-science/spot-diff) di Amazon, CC BY 4.0. Le immagini in `docs/` ne derivano, con maschere ed evidenziazioni aggiunte. Zou et al., *SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation*, ECCV 2022.
-- **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi non sono in questo repo. Chi li distribuisce, anche derivati, deve allegare la licenza.
+- **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature, perciò è accompagnata da una [copia della licenza](base/LICENSE-DINOv3.md).
 - **DINOv2:** Apache 2.0.
