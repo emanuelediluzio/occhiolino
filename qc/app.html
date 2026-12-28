@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Occhiolino</title>
+<style>
+:root{--ink:#17324d;--soft:#5a7085;--table:#dfe8ee;--paper:#f8fbfd;--line:#b9c9d5;--ok:#0b7a4b;--nok:#c4232f;--mark:#ffd400}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--table);display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:none;border-radius:6px;padding:8px 16px;font-weight:600}
+button.main{background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2684ff;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+h2{font-size:20px;font-weight:700}
+.soft{color:var(--soft)}
+aside{background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.brand svg{width:40px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{border:0;text-align:left;font-weight:500;padding:8px 12px;overflow-wrap:anywhere}
+nav button[aria-current=true]{background:#fff;color:var(--ink);font-weight:700}
+aside form{display:flex;flex-direction:column;gap:8px}
+aside label{font-size:14px}
+aside input{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:8px 10px;width:100%}
+aside form button{border-color:#fff}
+aside :focus-visible,.verdict :focus-visible{outline-color:#fff}
+main{padding:32px clamp(16px,4vw,56px) 56px;min-width:0;max-width:1240px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.tabs{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+#msg{background:#fff3b8;padding:10px 14px;margin-bottom:20px;border-left:6px solid var(--mark)}
+.trays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+.tray>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.pics{list-style:none;margin:14px 0 0;padding:12px;background:var(--paper);min-height:250px;max-height:430px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start}
+.pics.over,.drop.over{outline:3px dashed var(--ink);outline-offset:-3px}
+.pics li{position:relative}
+.pics .pic{display:block;width:100%;padding:0;border:0;border-radius:3px;overflow:hidden;background:var(--table)}
+.pics img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pics .state{display:block;font-size:13px;padding:3px 6px;background:var(--mark);color:#17324d;text-align:center}
+.pics .done .state{background:var(--table)}
+.pics .x{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);line-height:1;opacity:0}
+.pics li:hover .x,.pics .x:focus-visible{opacity:1}
+@media(hover:none){.pics .x{opacity:1}}
+.pics .empty{grid-column:1/-1;align-self:center;text-align:center;padding:60px 12px;color:var(--soft)}
+.make{margin-top:32px;padding-top:24px;border-top:1.5px solid var(--line);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.make p{flex:1 1 320px;max-width:68ch}
+#log{list-style:none;margin:20px 0 0;padding:0;max-width:80ch}
+#log li{padding:3px 0;color:var(--soft)}
+#log li:last-child{color:var(--ink);font-weight:600}
+.drop{background:var(--paper);padding:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.result{display:grid;grid-template-columns:minmax(0,1fr) 300px;margin-top:24px;background:var(--paper)}
+.shot{position:relative;align-self:center;justify-self:center}
+.shot img{display:block;max-width:100%;max-height:66vh}
+.shot #heat{position:absolute;inset:0;width:100%;height:100%}
+.verdict{color:#fff;padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--ok)}
+.verdict.NOK{background:var(--nok)}
+.verdict svg{width:132px}
+.verdict strong{font-size:76px;line-height:.95;letter-spacing:-.03em}
+.verdict button{border-color:#fff}
+.verdict .fix{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.verdict .name{overflow-wrap:anywhere}
+#strip{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+#strip button{padding:0;border:3px solid transparent;border-radius:4px;overflow:hidden;display:block;width:96px;font-size:14px;color:#fff;background:var(--ok)}
+#strip .NOK button{background:var(--nok)}
+#strip .wait button{background:var(--soft)}
+#strip button[aria-current=true]{border-color:var(--ink)}
+#strip img{display:block;width:100%;height:68px;object-fit:cover}
+.lid{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+dialog{border:0;padding:20px;width:min(1100px,96vw);max-height:96vh;color:var(--ink);background:var(--paper);border-radius:8px}
+dialog::backdrop{background:rgba(23,50,77,.72)}
+dialog canvas{display:block;margin:14px auto;max-width:100%;max-height:68vh;cursor:crosshair;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.row>div{display:flex;gap:10px}
+@media(max-width:820px){body{display:block}aside{padding:16px}nav{flex-direction:row;flex-wrap:wrap}.result{grid-template-columns:1fr}.verdict strong{font-size:56px}.verdict svg{width:88px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<svg hidden><defs>
+<symbol id="wink" viewBox="0 0 120 60"><path d="M8 24 Q60 66 112 24 M24 38l-9 11 M60 46v13 M96 38l9 11" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="open" viewBox="0 0 120 60"><path d="M6 30Q60 -20 114 30Q60 80 6 30Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><circle cx="60" cy="30" r="13" fill="currentColor"/></symbol>
+</defs></svg>
+<aside>
+  <div class="brand"><svg viewBox="0 0 120 60" aria-hidden="true"><use href="#wink"/></svg>Occhiolino</div>
+  <nav id="products" aria-label="Prodotti"></nav>
+  <form id="new"><label for="newname">Nuovo prodotto</label><input id="newname" maxlength="40" required autocomplete="off"><button>Aggiungi prodotto</button></form>
+</aside>
+<main>
+  <p id="msg" role="alert" hidden></p>
+  <section id="welcome" hidden><h1>Quale prodotto vuoi controllare?</h1><p style="margin-top:12px;max-width:60ch">Dai un nome al prodotto qui a sinistra. Poi carichi le foto dei pezzi buoni e Occhiolino impara a riconoscere quelli che non vanno. Le foto restano su questo computer.</p></section>
+  <div id="product" hidden>
+    <div class="top"><h1 id="title"></h1><div class="tabs" role="tablist"><button role="tab" id="tab-prepara" aria-controls="prepara">Prepara</button><button role="tab" id="tab-controlla" aria-controls="controlla">Controlla</button></div></div>
+    <section id="prepara" role="tabpanel" aria-labelledby="tab-prepara">
+      <div class="trays">
+        <div class="tray"><header><h2 id="h-buoni"></h2><button data-add="buoni">Aggiungi foto</button></header><p class="soft">Almeno 15, meglio 75, con luci e giorni diversi.</p><ul class="pics" data-kind="buoni"></ul></div>
+        <div class="tray"><header><h2 id="h-difettosi"></h2><button data-add="difettosi">Aggiungi foto</button></header><p class="soft">Facoltativi, meglio 20. Clicca per segnare il difetto.</p><ul class="pics" data-kind="difettosi"></ul></div>
+      </div>
+      <div class="make"><p id="ready"></p><button class="main" id="create">Crea modello</button></div>
+      <ul id="log" aria-live="polite"></ul>
+    </section>
+    <section id="controlla" role="tabpanel" aria-labelledby="tab-controlla">
+      <div class="drop" id="drop"><p id="droptext"></p><button class="main" id="pick">Scegli foto</button></div>
+      <div class="result" id="result" hidden>
+        <div class="shot"><img id="shot" alt=""><img id="heat" alt="Zona sospetta evidenziata in rosso"></div>
+        <div class="verdict" id="verdict" aria-live="polite"><svg viewBox="0 0 120 60" aria-hidden="true"><use id="eye"/></svg><strong id="word"></strong><p id="why"></p><p class="name" id="fname"></p>
+          <div class="fix"><button id="toggle" aria-pressed="true">Nascondi zona rossa</button><p id="fixtext">Il pezzo in realtà è:</p><button data-fix="buoni">Buono, aggiungi ai buoni</button><button data-fix="difettosi">Difettoso, aggiungi ai difettosi</button></div></div>
+      </div>
+      <ul id="strip" aria-label="Foto controllate"></ul>
+    </section>
+  </div>
+</main>
+<dialog id="marker" aria-labelledby="mtitle"><h2 id="mtitle">Segna i difetti</h2><p id="minfo" class="soft"></p><canvas id="c"></canvas><div class="row"><div><button id="undo">Annulla ultimo</button><button id="close">Chiudi</button></div><button class="main" id="save">Salva difetti</button></div></dialog>
+<input type="file" id="file" multiple accept="image/*,.heic,.heif" hidden>
+<script>
+const $=id=>document.getElementById(id),E=encodeURIComponent;
+let cur=null,info=null,tab='prepara',results=[],shown=null,target=null,poll=null,running=false;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function api(path,method='GET',body){
+  let r;try{r=await fetch(path,{method,body,headers:method==='GET'?{}:{'X-Occhiolino':'1'}})}catch{throw Error('Occhiolino non risponde. Controlla che sia ancora aperto nel terminale.')}
+  const d=await r.json();if(!r.ok)throw Error(d.errore);return d}
+function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+const guard=f=>async(...a)=>{say('');try{await f(...a)}catch(e){say(e.message)}};
+
+async function list(){
+  const ps=await api('/prodotti');
+  $('products').replaceChildren(...ps.map(p=>{const b=el('button',{textContent:p.nome,onclick:guard(()=>open(p.nome))});b.setAttribute('aria-current',p.nome===cur);return b}));
+  return ps}
+async function open(name){
+  if(name!==cur){results=[];shown=null}
+  cur=name;info=await api('/prodotti/'+E(name));tab=info.modello?'controlla':'prepara';
+  location.hash=E(name);await list();draw();watch()}
+async function refresh(){const n=cur,d=await api('/prodotti/'+E(n));if(n===cur){info=d;draw()}}
+
+function draw(){
+  $('welcome').hidden=!!cur;$('product').hidden=!cur;if(!cur)return;
+  $('title').textContent=cur;
+  for(const t of['prepara','controlla']){$(t).hidden=t!==tab;$('tab-'+t).setAttribute('aria-selected',t===tab)}
+  const g=info.buoni.length,b=info.difettosi.length,m=info.difettosi.filter(d=>d.segnata).length;
+  $('h-buoni').textContent=`Pezzi buoni: ${g}`;$('h-difettosi').textContent=`Pezzi difettosi: ${b}`;
+  tray('buoni',info.buoni.map(nome=>({nome})),'Trascina qui le foto dei pezzi buoni');
+  tray('difettosi',info.difettosi,'Trascina qui le foto dei pezzi difettosi');
+  let t;
+  if(g<info.min_buoni)t=`Mancano ${info.min_buoni-g} foto di pezzi buoni per creare il modello.`;
+  else{t=info.cambiato?'Le foto sono cambiate: ricrea il modello per usarle. ':info.modello?'Il modello è aggiornato. ':'Puoi creare il modello. ';
+    if(b>m)t+=b-m===1?'Una foto difettosa non è segnata e verrà ignorata. ':`${b-m} foto difettose non sono segnate e verranno ignorate. `;
+    if(m<info.min_difettosi)t+=`Con almeno ${info.min_difettosi} difettosi segnati (ora ${m}) impara anche i tuoi difetti e sbaglia meno.`}
+  $('ready').textContent=t;$('create').disabled=running||g<info.min_buoni;$('create').textContent=info.modello?'Ricrea modello':'Crea modello';
+  $('pick').disabled=!info.modello;$('droptext').textContent=info.modello?'Trascina qui le foto dei pezzi da controllare.':'Prima crea il modello nella scheda Prepara.';
+  drawResults()}
+function tray(kind,photos,empty){
+  const ul=document.querySelector(`[data-kind=${kind}]`),y=ul.scrollTop;
+  ul.replaceChildren(...photos.length?photos.map(p=>{
+    const img=el('img',{src:`/foto/${E(cur)}/${kind}/${E(p.nome)}`,loading:'lazy',alt:p.nome});
+    const pic=kind==='buoni'?el('div',{className:'pic'},img):el('button',{className:'pic',onclick:guard(()=>mark(p.nome))},img,el('span',{className:'state',textContent:p.segnata?'Segnato':'Da segnare'}));
+    const x=el('button',{className:'x',textContent:'✕',onclick:guard(async()=>{if(!confirm(`Togliere ${p.nome} da questo prodotto?`))return;await api(`/foto/${E(cur)}/${kind}/${E(p.nome)}`,'DELETE');await refresh()})});
+    x.setAttribute('aria-label','Togli '+p.nome);
+    return el('li',{className:p.segnata?'done':''},pic,x)}):[el('li',{className:'empty',textContent:empty})]);
+  ul.scrollTop=y}
+
+async function upload(kind,fs){
+  const name=cur,bad=[];let n=0;const q=[...fs];
+  await Promise.all([0,1,2].map(async()=>{for(let f;f=q.shift();){try{await api(`/foto/${E(name)}/${kind}?nome=${E(f.name)}`,'POST',f)}catch(e){bad.push(`${f.name}: ${e.message}`)}
+    n++;if(fs.length>3)say(`Carico le foto: ${n} di ${fs.length}`)}}));
+  say(bad.length?`${bad.length} foto non caricate. ${bad[0]}`:'');if(cur===name)await refresh()}
+
+async function check(fs){
+  const name=cur,items=[...fs].map(file=>({file}));results.push(...items);shown=items[0];drawResults();
+  for(const it of items){if(cur!==name)return;
+    try{Object.assign(it,await api('/controlla/'+E(name),'POST',it.file))}catch(e){results=results.filter(r=>r!==it);if(shown===it)shown=results.at(-1)||null;say(`${it.file.name}: ${e.message}`)}
+    if(cur===name)drawResults()}}
+function drawResults(){
+  const r=shown;$('result').hidden=!r?.esito;
+  if(r?.esito){$('shot').src=r.foto;$('shot').alt=r.file.name;$('heat').src=r.zona;$('heat').hidden=$('toggle').getAttribute('aria-pressed')!=='true';
+    $('verdict').className='verdict '+r.esito;$('eye').setAttribute('href',r.esito==='OK'?'#wink':'#open');$('word').textContent=r.esito;
+    const v=x=>x.toLocaleString('it',{maximumFractionDigits:1});
+    $('why').textContent=r.nota?r.nota[0].toUpperCase()+r.nota.slice(1)+'.':`Anomalia ${v(r.punteggio)}, limite ${v(r.limite)}.`;
+    $('fname').textContent=r.file.name;
+    $('fixtext').textContent=r.aggiunta?`Aggiunta ai ${r.aggiunta}. Ricrea il modello per usarla.`:'Il pezzo in realtà è:';
+    document.querySelectorAll('[data-fix]').forEach(b=>b.hidden=!!r.aggiunta)}
+  $('strip').replaceChildren(...results.map(r=>{const b=el('button',{onclick:()=>{shown=r;drawResults()},disabled:!r.esito},...(r.foto?[el('img',{src:r.foto,alt:r.file.name})]:[]),el('span',{textContent:r.esito||'Attendi'}));b.setAttribute('aria-current',r===shown);return el('li',{className:r.esito||'wait'},b)}))}
+
+async function watch(){
+  clearTimeout(poll);let j;try{j=await api('/lavoro')}catch(e){say(e.message);poll=setTimeout(watch,3000);return}
+  const mine=j.prodotto===cur,was=running;running=j.stato==='in corso';
+  const rows=mine?j.righe.map(t=>el('li',{textContent:t})):[];
+  if(mine&&running)rows.push(el('li',{textContent:`Lavoro da ${j.secondi} secondi`}));
+  if(mine&&j.stato==='finito')rows.push(el('li',{textContent:`Modello pronto in ${j.secondi} secondi.`}));
+  if(mine&&j.stato==='errore')rows.push(el('li',{textContent:'Modello non creato.'}));
+  $('log').replaceChildren(...rows);
+  if(running)poll=setTimeout(watch,1000);
+  if(was!==running&&cur){try{await refresh();await list()}catch(e){say(e.message)}}}
+
+let boxes=[],start=null,box=null,photo=null;const im=new Image(),c=$('c'),x=c.getContext('2d');
+const pos=e=>{const r=c.getBoundingClientRect(),k=v=>Math.min(1,Math.max(0,v));return[k((e.clientX-r.left)/r.width),k((e.clientY-r.top)/r.height)]};
+function paint(){x.drawImage(im,0,0);for(const[w,s]of[[7,'#17324d'],[3,'#ffd400']]){x.lineWidth=w*c.width/1000;x.strokeStyle=s;for(const b of box?[...boxes,box]:boxes)x.strokeRect(b[0]*c.width,b[1]*c.height,(b[2]-b[0])*c.width,(b[3]-b[1])*c.height)}
+  $('undo').disabled=$('save').disabled=!boxes.length}
+async function mark(name){
+  photo=name;boxes=await api(`/difetti/${E(cur)}/${E(name)}`);box=start=null;
+  const todo=info.difettosi.filter(d=>!d.segnata).length;
+  $('minfo').textContent=`${name}. Trascina un rettangolo stretto su ogni difetto.`+(todo?` Da segnare: ${todo}.`:'');
+  im.src=`/foto/${E(cur)}/difettosi/${E(name)}?grande=1`;await im.decode();c.width=im.width;c.height=im.height;paint();if(!$('marker').open)$('marker').showModal()}
+c.onpointerdown=e=>{start=pos(e);c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!start)return;const p=pos(e);box=[Math.min(start[0],p[0]),Math.min(start[1],p[1]),Math.max(start[0],p[0]),Math.max(start[1],p[1])];paint()};
+c.onpointerup=()=>{if(box&&box[2]-box[0]>.002&&box[3]-box[1]>.002)boxes.push(box);start=box=null;paint()};
+$('undo').onclick=()=>{boxes.pop();paint()};$('close').onclick=()=>$('marker').close();
+$('save').onclick=async()=>{try{await api(`/difetti/${E(cur)}/${E(photo)}`,'POST',JSON.stringify(boxes));await refresh();const next=info.difettosi.find(d=>!d.segnata);if(next)await mark(next.nome);else $('marker').close()}catch(e){$('minfo').textContent=e.message}};
+
+$('new').onsubmit=e=>{e.preventDefault();guard(async()=>{const n=$('newname').value.trim();await api('/prodotti','POST',JSON.stringify({nome:n}));$('newname').value='';await open(n)})()};
+for(const t of['prepara','controlla'])$('tab-'+t).onclick=()=>{tab=t;draw()};
+$('create').onclick=guard(async()=>{await api('/crea/'+E(cur),'POST');running=true;draw();watch()});
+$('toggle').onclick=()=>{const on=$('toggle').getAttribute('aria-pressed')!=='true';$('toggle').setAttribute('aria-pressed',on);$('toggle').textContent=on?'Nascondi zona rossa':'Mostra zona rossa';$('heat').hidden=!on};
+document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=guard(async()=>{const r=shown;await api(`/foto/${E(cur)}/${b.dataset.fix}?nome=${E(r.file.name)}`,'POST',r.file);r.aggiunta=b.dataset.fix;await refresh()}));
+const choose=f=>()=>{target=f;$('file').value='';$('file').click()};
+$('file').onchange=()=>{if($('file').files.length)guard(target)([...$('file').files])};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=choose(fs=>upload(b.dataset.add,fs)));
+$('pick').onclick=choose(check);
+function dropOn(e,f){e.ondragover=v=>{v.preventDefault();e.classList.add('over')};e.ondragleave=()=>e.classList.remove('over');e.ondrop=v=>{v.preventDefault();e.classList.remove('over');const fs=[...v.dataTransfer.files];if(fs.length)guard(f)(fs)}}
+document.querySelectorAll('.pics').forEach(u=>dropOn(u,fs=>upload(u.dataset.kind,fs)));
+dropOn($('drop'),async fs=>{if(!info.modello)throw Error('Prima crea il modello nella scheda Prepara.');await check(fs)});
+window.ondragover=window.ondrop=e=>e.preventDefault();
+guard(async()=>{const ps=await list(),h=decodeURIComponent(location.hash.slice(1)),p=ps.find(p=>p.nome===h)||ps[0];if(p)await open(p.nome);else draw()})();
+</script>
+</html>

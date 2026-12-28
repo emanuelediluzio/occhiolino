@@ -10,38 +10,34 @@ Usa [DINOv3](https://ai.meta.com/dinov3/) di Meta e gira in locale: le foto non 
 
 ## Usalo sul tuo prodotto
 
-Dopo l'[installazione](#installazione), metti le foto in una cartella:
-
-```text
-mio_prodotto/
-  buoni/        almeno 15 foto, meglio 75 o più
-  difettosi/    facoltativa: da 5 foto in su, meglio 20
-```
-
-**1. Segna i difetti** (solo se hai foto difettose). Si apre una pagina nel browser: trascini un rettangolo su ogni difetto.
+Dopo l'[installazione](#installazione) si apre l'app, che gira nel browser ma resta sul tuo computer:
 
 ```bash
-.venv/bin/python -m qc.segna mio_prodotto
+.venv/bin/python -m qc.app
 ```
 
-![Pagina per segnare i difetti](docs/segna.jpg)
+1. **Prepara.** Crea un prodotto, trascina le foto dei pezzi buoni (almeno 15, meglio 75 o più) e, se le hai, dei difettosi (da 5 in su, meglio 20). Su ogni difettoso segna il difetto con un rettangolo.
+2. **Crea modello.** Un pulsante; richiede circa 1 minuto.
+3. **Controlla.** Trascina le foto nuove: per ognuna ricevi OK o NOK, con la zona sospetta in rosso. Se sbaglia, aggiungi la foto ai buoni o ai difettosi e ricrea il modello.
 
-**2. Crea il modello.** Richiede circa 1 minuto.
+Accetta anche le foto HEIC dell'iPhone. Foto e modelli restano in `prodotti/`, che non finisce nel repo.
+
+### Da terminale
+
+Le stesse operazioni, con le foto in una cartella che contiene `buoni/` e, facoltativa, `difettosi/`:
 
 ```bash
-.venv/bin/python -m qc.inspect fit mio_prodotto
-```
-
-**3. Controlla nuove foto.**
-
-```bash
-.venv/bin/python -m qc.inspect run mio_prodotto foto.jpg --out risultati/
+.venv/bin/python -m qc.segna mio_prodotto                                   # segna i difetti nel browser
+.venv/bin/python -m qc.inspect fit mio_prodotto                             # crea il modello
+.venv/bin/python -m qc.inspect run mio_prodotto foto.jpg --out risultati/   # controlla
 ```
 
 ```text
 NOK punteggio   11.56 (soglia 2.96) 536 ms  .../009.JPG
 OK  punteggio   -1.29 (soglia 2.96) 425 ms  .../099.JPG
 ```
+
+![Pagina di qc.segna per segnare i difetti](docs/segna.jpg)
 
 **Consigli per le foto**
 
@@ -177,6 +173,7 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 
 | File | Cosa fa |
 |---|---|
+| `qc/app.py`, `qc/app.html` | App nel browser: prepara, crea il modello, controlla |
 | `qc/data.py` | Divide le foto in addestramento, validazione e test |
 | `qc/features.py` | Estrae le feature DINO |
 | `qc/models.py` | Memoria dei pezzi buoni e testa difetti |

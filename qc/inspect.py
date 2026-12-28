@@ -28,7 +28,7 @@ MIN_BAD = 5
 MAX_GOOD = 250
 
 
-def product_photos(product):
+def product_photos(product, log=print):
     """(addestramento, buoni per la soglia) di una cartella propria o di un prodotto VisA."""
     if not Path(product).is_dir():
         split = load_split(product)
@@ -36,13 +36,13 @@ def product_photos(product):
     d = load_folder(product)
     n = len(d["train_good"]) + len(d["cal_good"])
     if n < 15:
-        raise SystemExit(f"Servono almeno 15 foto in {Path(product) / 'buoni'} (trovate {n}); meglio 75 o piu'.")
+        raise SystemExit(f"Servono almeno 15 foto in {Path(product) / 'buoni'} (trovate {n}); meglio 75 o più.")
     if n < 75:
-        print(f"Attenzione: {n} foto buone. La soglia sara' approssimativa, meglio 75 o piu'.")
+        log(f"Attenzione: {n} foto buone. La soglia sarà approssimativa, meglio 75 o più.")
     if d["unmarked"]:
-        print(f"Ignoro {d['unmarked']} foto difettose senza maschera: segnale con python -m qc.segna {product}")
+        log(f"Foto difettose ignorate perché il difetto non è segnato: {d['unmarked']}")
     if len({grid_for(p) for p in d["train_good"] + d["cal_good"]}) > 1:
-        print("Attenzione: le foto hanno proporzioni diverse e verranno deformate. Scattale tutte uguali.")
+        log("Attenzione: le foto hanno proporzioni diverse e verranno deformate. Scattale tutte uguali.")
     return [(p, None) for p in d["train_good"]] + d["bad"], [(p, None) for p in d["cal_good"]]
 
 
@@ -53,17 +53,20 @@ def cap_good(items, limit=MAX_GOOD, seed=0):
     return [good[i] for i in sorted(keep)] + bad
 
 
-def fit(product, name):
-    train, cal = product_photos(product)
+def fit(product, name=DEFAULT_MODEL, out=None, log=print):
+    """Crea il modello e lo salva in `out` (se manca, in models/<prodotto>.pt)."""
+    log("Leggo le foto")
+    train, cal = product_photos(product, log)
     model, n_bad = load_backbone(name), sum(m is not None for _, m in train)
     side, n_pieces = zoom_side([p for p, m in train if m is None])
     if side:
         grid, zoom = GRID, (side, n_pieces)
-        print(f"{n_pieces} pezzi per foto: li ingrandisco uno a uno")
+        log(f"{n_pieces} pezzi per foto: li ingrandisco uno a uno")
         train, (cal_items, owner) = crop_items(train, side)[0], crop_items(cal, side)
     else:
         grid, zoom, cal_items, owner = grid_for(train[0][0]), None, cal, np.arange(len(cal))
     train = cap_good(train)
+    log("Imparo com'è fatto un pezzo buono" + (" e come sono i difetti" if n_bad >= MIN_BAD else ""))
     generic = head = None
     if n_bad >= MIN_BAD:
         bank, (head,) = train_product(model, train, grid)
@@ -72,17 +75,20 @@ def fit(product, name):
         bank = MemoryBank(load_features(model, [it for it in train if it[1] is None], grid)[0])
         if not zoom:  # la base generica e' stata provata solo su foto intere
             head, generic = load_base(), True
+    log("Scelgo la soglia")
     s = np.concatenate([np.array([scores(bank, head, generic, f[None], grid)[0] for f in
                                   load_features(model, cal_items[i:i + 100], grid)[0]]) for i in range(0, len(cal_items), 100)])
     stats = [(float(c.mean()), float(max(c.std(), 1e-6))) for c in s.T]
     total = photo_scores(zsum(s.T, stats), owner, len(cal), zoom[1] if zoom else 1)
     thr = float(np.quantile(total[np.isfinite(total)], 0.95, method="higher"))
-    out = ROOT / f"models/{Path(product).resolve().name if Path(product).is_dir() else product}.pt"
+    out = Path(out or ROOT / f"models/{Path(product).resolve().name if Path(product).is_dir() else product}.pt")
+    tmp = out.with_suffix(".tmp")
     torch.save({"model": name, "grid": grid, "bank": bank.bank.half().cpu(), "generic": bool(generic), "zoom": zoom,
-                "head": head.cpu().state_dict() if head else None, "stats": stats, "threshold": thr}, out)
+                "head": head.cpu().state_dict() if head else None, "stats": stats, "threshold": thr}, tmp)
+    tmp.replace(out)
     how = f"testa addestrata su {n_bad} difettosi" if n_bad >= MIN_BAD else \
         ("base generica" if generic else "sola memoria") + f" (servono {MIN_BAD} difettosi segnati per una testa specifica)"
-    print(f"Salvato {out}: soglia su {len(cal)} foto buone, {how}")
+    log(f"Salvato {out.name}: soglia su {len(cal)} foto buone, {how}")
 
 
 @torch.inference_mode()
@@ -101,7 +107,8 @@ def scores(bank, head, generic, f, grid):
 
 class Inspector:
     def __init__(self, name):
-        c = torch.load(ROOT / f"models/{name}.pt", weights_only=True)
+        """name: un modello in models/ oppure il percorso di un file .pt"""
+        c = torch.load(name if Path(name).suffix == ".pt" else ROOT / f"models/{name}.pt", weights_only=True)
         self.dev, self.grid, self.stats, self.thr = device(), tuple(c["grid"]), c["stats"], c["threshold"]
         self.backbone = load_backbone(c["model"])
         self.patch = self.backbone.config.patch_size
