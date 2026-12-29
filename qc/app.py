@@ -27,6 +27,7 @@ from scipy import ndimage
 
 from .data import ROOT, list_photos, mask_path
 from .inspect import MIN_BAD, Inspector, fit
+from .pagella import evaluate, judge_report, photos_of
 from .segna import save_mask
 
 register_heif_opener()
@@ -99,13 +100,30 @@ def add_photo(folder, kind, filename, data):
     return name + ext
 
 
+def read_report(folder):
+    p = folder / "pagella.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def make_report(folder):
+    log = job["righe"].append
+    log("Preparo la pagella, 2-4 minuti: rifaccio il modello più volte e lo provo su foto tenute da parte")
+    try:
+        r = evaluate(*photos_of(folder))
+        tmp = folder / "pagella.tmp"
+        tmp.write_text(json.dumps({**r, **judge_report(r)}))
+        tmp.replace(folder / "pagella.json")
+    except Exception as e:  # il modello e' gia' salvato e resta utilizzabile
+        log(f"Pagella non riuscita: {e}")
+
+
 def describe(folder):
     good, bad = (list_photos(folder / k) for k in KINDS)
     model = folder / "modello.pt"
     paths = [p for k in (*KINDS, "maschere") for p in [folder / k, *(folder / k).glob("[!.]*")] if p.exists()]
     return {"nome": folder.name, "buoni": [p.name for p in good],
             "difettosi": [{"nome": p.name, "segnata": mask_path(folder, p).exists()} for p in bad],
-            "modello": model.exists(),
+            "modello": model.exists(), "pagella": read_report(folder),
             "cambiato": model.exists() and max((p.stat().st_mtime for p in paths), default=0) > model.stat().st_mtime,
             "min_buoni": MIN_GOOD, "min_difettosi": MIN_BAD}
 
@@ -130,6 +148,9 @@ def build(folder):
         with gpu:
             loaded.clear()
             fit(folder, out=folder / "modello.pt", log=job["righe"].append)
+            (folder / "pagella.json").unlink(missing_ok=True)  # era del modello precedente
+            free_gpu()
+            make_report(folder)
         end = "finito"
     except (Exception, SystemExit) as e:
         job["righe"].append(str(e) or type(e).__name__)

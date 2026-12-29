@@ -1,0 +1,317 @@
+[
+ {
+  "prodotto": "05 cable end sleeve",
+  "buoni": 150,
+  "scartati": [
+   "Image_defect-free_1660813515_1.png",
+   "Image_defect-free_1660813968_4.png",
+   "Image_defect-free_1660813546_2.png",
+   "Image_defect-free_1660813648_3.png",
+   "Image_defect-free_1660813526_3.png",
+   "Image_defect-free_1660813546_3.png",
+   "Image_defect-free_1660813499_3.png",
+   "Image_defect-free_1660813546_0.png",
+   "Image_defect-free_1660813546_4.png"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "Image_missing material_1660814248_1.png",
+   "Image_missing material _1660814404_4.png",
+   "Image_missing material _1660814378_4.png",
+   "Image_missing material _1660814378_1.png",
+   "Image_missing material _1660814393_2.png",
+   "Image_missing material _1660814378_2.png",
+   "Image_missing material _1660814372_3.png",
+   "Image_missing material _1660814393_1.png",
+   "Image_missing material _1660814404_0.png",
+   "Image_missing material _1660814378_3.png",
+   "Image_missing material_1660814320_2.png"
+  ],
+  "persi_tra": [
+   0.34693139764309294,
+   0.7413493902510877
+  ]
+ },
+ {
+  "prodotto": "08 ethernet connector",
+  "buoni": 55,
+  "scartati": [
+   "Image_defect-free_1667907855_3.png",
+   "Image_defect-free_1667907844_3.png",
+   "Image_defect-free_1667907950_4.png",
+   "Image_defect-free_1667907844_4.png"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "Image_bend_1667908256_2.png",
+   "Image_piece broken off_1667908093_2.png",
+   "Image_wrong position_1667908495_4.png",
+   "Image_piece broken off_1667908132_3.png",
+   "Image_missing part_1667909353_4.png",
+   "Image_bend_1667909218_0.png",
+   "Image_piece broken off_1667908093_4.png",
+   "Image_missing part_1667909420_3.png",
+   "Image_bend_1667908256_3.png",
+   "Image_piece broken off_1667908132_1.png",
+   "Image_piece broken off_1667908093_0.png",
+   "Image_bend_1667908256_4.png",
+   "Image_bend_1667908256_1.png",
+   "Image_bend_1667909218_1.png",
+   "Image_wrong position_1667908700_3.png",
+   "Image_wrong position_1667908495_0.png"
+  ],
+  "persi_tra": [
+   0.5989718826680254,
+   0.9286461156913818
+  ]
+ },
+ {
+  "prodotto": "12 rotary encoder",
+  "buoni": 55,
+  "scartati": [
+   "Image_defect-free_1670494351_4.png",
+   "Image_defect-free_1670494351_0.png",
+   "Image_defect-free_1670494504_2.png"
+  ],
+  "difettosi": 19,
+  "persi": [
+   "Image_piece broken off_1670496126_4.png",
+   "Image_bend_1670495577_0.png",
+   "Image_bend_1670495922_1.png",
+   "Image_piece broken off_1670496202_4.png",
+   "Image_piece broken off_1670496126_2.png",
+   "Image_piece broken off_1670496126_1.png",
+   "Image_bend_1670495577_4.png",
+   "Image_bend_1670495922_4.png"
+  ],
+  "persi_tra": [
+   0.22972091932616243,
+   0.6318847929794846
+  ]
+ },
+ {
+  "prodotto": "28 key",
+  "buoni": 95,
+  "scartati": [
+   "Image_defect-free_1660737615_3.png",
+   "Image_defect-free_1660737321_0.png",
+   "Image_defect-free_1660737700_2.png",
+   "Image_defect-free_1660737584_3.png",
+   "Image_defect-free_1660737700_4.png",
+   "Image_defect-free_1660737646_1.png"
+  ],
+  "difettosi": 20,
+  "persi": [],
+  "persi_tra": [
+   0.0,
+   0.13910834066826516
+  ]
+ },
+ {
+  "prodotto": "35 pink tablet",
+  "buoni": 55,
+  "scartati": [
+   "Image_defect-free_1675176354_0.png",
+   "Image_defect-free_1675176751_0.png",
+   "Image_defect-free_1675176447_3.png"
+  ],
+  "difettosi": 20,
+  "persi": [],
+  "persi_tra": [
+   0.0,
+   0.13910834066826516
+  ]
+ },
+ {
+  "prodotto": "38 round pill",
+  "buoni": 55,
+  "scartati": [
+   "Image_defect-free_1675425890_3.png",
+   "Image_defect-free_1675425945_0.png",
+   "Image_defect-free_1675425871_4.png",
+   "Image_defect-free_1675425871_2.png"
+  ],
+  "difettosi": 20,
+  "persi": [],
+  "persi_tra": [
+   0.0,
+   0.13910834066826516
+  ]
+ },
+ {
+  "prodotto": "39 self-tapping bolt",
+  "buoni": 150,
+  "scartati": [
+   "Image_defect-free_1680012789_4.png",
+   "Image_defect-free_1680012427_2.png",
+   "Image_defect-free_1680012832_3.png",
+   "Image_defect-free_1680012832_2.png",
+   "Image_defect-free_1680012832_0.png",
+   "Image_defect-free_1680012771_0.png",
+   "Image_defect-free_1680012771_3.png",
+   "Image_defect-free_1680012832_4.png",
+   "Image_defect-free_1680012495_0.png"
+  ],
+  "difettosi": 20,
+  "persi": [],
+  "persi_tra": [
+   0.0,
+   0.13910834066826516
+  ]
+ },
+ {
+  "prodotto": "48 saw blade",
+  "buoni": 55,
+  "scartati": [
+   "Image_defect-free_1674130368_3.png",
+   "Image_defect-free_1674130368_1.png",
+   "Image_defect-free_1674130368_0.png"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "Image_scratch_1674132900_0.png",
+   "Image_piece broken off_1674132031_1.png",
+   "Image_piece broken off_1674132031_4.png",
+   "Image_piece broken off_1674131985_1.png",
+   "Image_scratch_1674132149_0.png",
+   "Image_piece broken off_1674132031_3.png",
+   "Image_scratch_1674132149_1.png",
+   "Image_scratch_1674132149_3.png",
+   "Image_scratch_1674132900_3.png",
+   "Image_scratch_1674132900_4.png",
+   "Image_scratch_1674132900_1.png",
+   "Image_piece broken off_1674131985_0.png",
+   "Image_piece broken off_1674131985_3.png",
+   "Image_piece broken off_1674131985_2.png"
+  ],
+  "persi_tra": [
+   0.49218159338520673,
+   0.8604462509976136
+  ]
+ },
+ {
+  "prodotto": "pcb1",
+  "buoni": 100,
+  "scartati": [
+   "0652.JPG",
+   "0771.JPG",
+   "0665.JPG",
+   "0962.JPG",
+   "0595.JPG",
+   "0201.JPG",
+   "0697.JPG",
+   "0848.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [],
+  "persi_tra": [
+   0.0,
+   0.13910834066826516
+  ]
+ },
+ {
+  "prodotto": "pcb2",
+  "buoni": 100,
+  "scartati": [
+   "0814.JPG",
+   "0053.JPG",
+   "0380.JPG",
+   "0036.JPG",
+   "0498.JPG",
+   "0948.JPG",
+   "0284.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "053.JPG",
+   "045.JPG",
+   "055.JPG"
+  ],
+  "persi_tra": [
+   0.04216940788577861,
+   0.3436638043142818
+  ]
+ },
+ {
+  "prodotto": "capsules",
+  "buoni": 100,
+  "scartati": [
+   "437.JPG",
+   "177.JPG",
+   "481.JPG",
+   "411.JPG",
+   "326.JPG",
+   "407.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "090.JPG",
+   "066.JPG"
+  ],
+  "persi_tra": [
+   0.01806520308541863,
+   0.28261852488586087
+  ]
+ },
+ {
+  "prodotto": "candle",
+  "buoni": 100,
+  "scartati": [
+   "0567.JPG",
+   "0391.JPG",
+   "0519.JPG",
+   "0813.JPG",
+   "0158.JPG",
+   "0555.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "017.JPG"
+  ],
+  "persi_tra": [
+   0.00256137877653028,
+   0.2161061642068473
+  ]
+ },
+ {
+  "prodotto": "macaroni2",
+  "buoni": 100,
+  "scartati": [
+   "0641.JPG",
+   "0518.JPG",
+   "0958.JPG",
+   "0106.JPG",
+   "0577.JPG",
+   "0926.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "053.JPG"
+  ],
+  "persi_tra": [
+   0.00256137877653028,
+   0.2161061642068473
+  ]
+ },
+ {
+  "prodotto": "fryum",
+  "buoni": 100,
+  "scartati": [
+   "015.JPG",
+   "436.JPG",
+   "316.JPG",
+   "251.JPG",
+   "221.JPG",
+   "374.JPG"
+  ],
+  "difettosi": 20,
+  "persi": [
+   "013.JPG",
+   "090.JPG"
+  ],
+  "persi_tra": [
+   0.01806520308541863,
+   0.28261852488586087
+  ]
+ }
+]

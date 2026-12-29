@@ -53,6 +53,13 @@ def cap_good(items, limit=MAX_GOOD, seed=0):
     return [good[i] for i in sorted(keep)] + bad
 
 
+def calibrate(s, owner, n_photos, n_pieces):
+    """Scala dei punteggi (una riga per foto o pezzo buono) e soglia che scarta circa il 5% dei buoni."""
+    stats = [(float(c.mean()), float(max(c.std(), 1e-6))) for c in s.T]
+    total = photo_scores(zsum(s.T, stats), owner, n_photos, n_pieces)
+    return stats, float(np.quantile(total[np.isfinite(total)], 0.95, method="higher"))
+
+
 def fit(product, name=DEFAULT_MODEL, out=None, log=print):
     """Crea il modello e lo salva in `out` (se manca, in models/<prodotto>.pt)."""
     log("Leggo le foto")
@@ -79,9 +86,7 @@ def fit(product, name=DEFAULT_MODEL, out=None, log=print):
     last = None if zoom else bank.last_layer()  # sui pezzi ingranditi l'ultimo strato peggiora
     s = np.concatenate([np.array([scores(bank, last, head, generic, f[None], grid)[0] for f in
                                   load_features(model, cal_items[i:i + 100], grid)[0]]) for i in range(0, len(cal_items), 100)])
-    stats = [(float(c.mean()), float(max(c.std(), 1e-6))) for c in s.T]
-    total = photo_scores(zsum(s.T, stats), owner, len(cal), zoom[1] if zoom else 1)
-    thr = float(np.quantile(total[np.isfinite(total)], 0.95, method="higher"))
+    stats, thr = calibrate(s, owner, len(cal), zoom[1] if zoom else 1)
     out = Path(out or ROOT / f"models/{Path(product).resolve().name if Path(product).is_dir() else product}.pt")
     tmp = out.with_suffix(".tmp")
     torch.save({"model": name, "grid": grid, "bank": bank.bank.half().cpu(), "generic": bool(generic), "zoom": zoom, "last": last is not None,

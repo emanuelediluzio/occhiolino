@@ -52,6 +52,19 @@ main{padding:32px clamp(16px,4vw,56px) 56px;min-width:0;max-width:1240px}
 #log{list-style:none;margin:20px 0 0;padding:0;max-width:80ch}
 #log li{padding:3px 0;color:var(--soft)}
 #log li:last-child{color:var(--ink);font-weight:600}
+#report{margin-top:32px;padding-top:24px;border-top:1.5px solid var(--line)}
+#report h2{font-size:26px;line-height:1.2}
+#report h3{font-size:17px;margin:0 0 6px}
+#report .trays{margin:20px 0 24px}
+#report #r-how{max-width:72ch;margin-top:6px}
+#r-tips ul{margin:0;padding-left:20px;max-width:72ch}
+#r-tips li{margin-bottom:4px}
+.marks{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.marks i{width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.marks i.bad{background:var(--nok);border-radius:0;transform:rotate(45deg) scale(.95)}
+.wrong{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.wrong img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
+.wrong span{display:block;font-size:13px;overflow-wrap:anywhere}
 .drop{background:var(--paper);padding:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .result{display:grid;grid-template-columns:minmax(0,1fr) 300px;margin-top:24px;background:var(--paper)}
 .shot{position:relative;align-self:center;justify-self:center}
@@ -100,6 +113,11 @@ dialog canvas{display:block;margin:14px auto;max-width:100%;max-height:68vh;curs
       </div>
       <div class="make"><p id="ready"></p><button class="main" id="create">Crea modello</button></div>
       <ul id="log" aria-live="polite"></ul>
+      <section id="report" aria-labelledby="r-title" hidden>
+        <h2 id="r-title"></h2><p class="soft" id="r-how"></p>
+        <div class="trays"><div id="r-buoni"></div><div id="r-difettosi"></div></div>
+        <div id="r-tips"><h3>Per migliorare</h3><ul></ul></div>
+      </section>
     </section>
     <section id="controlla" role="tabpanel" aria-labelledby="tab-controlla">
       <div class="drop" id="drop"><p id="droptext"></p><button class="main" id="pick">Scegli foto</button></div>
@@ -149,7 +167,22 @@ function draw(){
     if(m<info.min_difettosi)t+=`Con almeno ${info.min_difettosi} difettosi segnati (ora ${m}) impara anche i tuoi difetti e sbaglia meno.`}
   $('ready').textContent=t;$('create').disabled=running||g<info.min_buoni;$('create').textContent=info.modello?'Ricrea modello':'Crea modello';
   $('pick').disabled=!info.modello;$('droptext').textContent=info.modello?'Trascina qui le foto dei pezzi da controllare.':'Prima crea il modello nella scheda Prepara.';
-  drawResults()}
+  drawReport();drawResults()}
+function drawReport(){
+  const r=info.pagella;$('report').hidden=!r||running;if(!r)return;
+  const pc=v=>Math.round(100*v)+'%';
+  $('r-title').textContent=r.giudizio;
+  $('r-how').textContent=(info.cambiato?'Le foto sono cambiate: ricrea il modello per aggiornare questa pagella. ':'')+'Stima fatta giudicando ogni foto con un modello che non l\'aveva vista. Vale per foto simili a queste: con altre luci o altri difetti può andare peggio.';
+  const side=(id,kind,n,wrong,note,title)=>{
+    const have=new Set(info[kind].map(p=>p.nome||p)),shown=wrong.filter(w=>have.has(w));
+    const marks=el('div',{className:'marks'},...Array.from({length:n},(_,i)=>el('i',{className:i<wrong.length?'bad':''})));
+    marks.setAttribute('aria-hidden','true');
+    $(id).replaceChildren(el('h3',{textContent:title}),...n?[marks,el('p',{className:'soft',textContent:note})]:[],
+      ...shown.length?[el('ul',{className:'wrong'},...shown.map(w=>el('li',{},el('img',{src:`/foto/${E(cur)}/${kind}/${E(w)}`,loading:'lazy',alt:w}),el('span',{textContent:w}))))]:[])};
+  const s=r.scartati.length,p=r.persi.length;
+  side('r-buoni','buoni',r.buoni,r.scartati,'Il limite è scelto per scartarne circa il 5%, quindi questo numero dice poco. Con foto di altri giorni possono essere molti di più: provane alcune in Controlla.',s?`Scarta ${s} ${s===1?'pezzo buono':'pezzi buoni'} su ${r.buoni}`:`Non scarta nessuno dei ${r.buoni} pezzi buoni`);
+  side('r-difettosi','difettosi',r.difettosi,r.persi,r.persi_tra?`Su molti pezzi, probabilmente tra ${pc(r.persi_tra[0])} e ${pc(r.persi_tra[1])}.`:'',!r.difettosi?'Nessuna foto di difettosi da provare':p?`Perde ${p} ${p===1?'difettoso':'difettosi'} su ${r.difettosi}`:`Trova tutti i ${r.difettosi} difettosi`);
+  $('r-tips').hidden=!r.consigli.length;$('r-tips').querySelector('ul').replaceChildren(...r.consigli.map(t=>el('li',{textContent:t})))}
 function tray(kind,photos,empty){
   const ul=document.querySelector(`[data-kind=${kind}]`),y=ul.scrollTop;
   ul.replaceChildren(...photos.length?photos.map(p=>{
@@ -187,7 +220,7 @@ async function watch(){
   const mine=j.prodotto===cur,was=running;running=j.stato==='in corso';
   const rows=mine?j.righe.map(t=>el('li',{textContent:t})):[];
   if(mine&&running)rows.push(el('li',{textContent:`Lavoro da ${j.secondi} secondi`}));
-  if(mine&&j.stato==='finito')rows.push(el('li',{textContent:`Modello pronto in ${j.secondi} secondi.`}));
+  if(mine&&j.stato==='finito')rows.push(el('li',{textContent:`Finito in ${j.secondi} secondi.`}));
   if(mine&&j.stato==='errore')rows.push(el('li',{textContent:'Modello non creato.'}));
   $('log').replaceChildren(...rows);
   if(running)poll=setTimeout(watch,1000);

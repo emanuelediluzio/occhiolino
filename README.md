@@ -17,7 +17,7 @@ Dopo l'[installazione](#installazione) si apre l'app, che gira nel browser ma re
 ```
 
 1. **Prepara.** Crea un prodotto, trascina le foto dei pezzi buoni (almeno 15, meglio 75 o più) e, se le hai, dei difettosi (da 5 in su, meglio 20). Su ogni difettoso segna il difetto con un rettangolo.
-2. **Crea modello.** Un pulsante; richiede circa 1 minuto.
+2. **Crea modello.** Un pulsante; richiede circa 1 minuto, più 2-4 per la [pagella](#la-pagella), che stima quanti difettosi il modello perde.
 3. **Controlla.** Trascina le foto nuove: per ognuna ricevi OK o NOK, con la zona sospetta in rosso. Se sbaglia, aggiungi la foto ai buoni o ai difettosi e ricrea il modello.
 
 Accetta anche le foto HEIC dell'iPhone. Foto e modelli restano in `prodotti/`, che non finisce nel repo.
@@ -29,6 +29,7 @@ Le stesse operazioni, con le foto in una cartella che contiene `buoni/` e, facol
 ```bash
 .venv/bin/python -m qc.segna mio_prodotto                                   # segna i difetti nel browser
 .venv/bin/python -m qc.inspect fit mio_prodotto                             # crea il modello
+.venv/bin/python -m qc.pagella mio_prodotto                                 # stima quanti difettosi perde
 .venv/bin/python -m qc.inspect run mio_prodotto foto.jpg --out risultati/   # controlla
 ```
 
@@ -45,6 +46,25 @@ OK  punteggio   -1.29 (soglia 2.96) 425 ms  .../099.JPG
 - Foto buone **varie**: giorni, luci e lotti diversi. In una prova con 45 foto consecutive ha poi scartato 4 pezzi buoni su 8, presi da un altro punto della serie.
 - Più foto buone rendono la soglia più affidabile: un terzo serve a fissarla. Puntando al 5% di scarti, con 50 foto per la soglia si può arrivare per caso al 12%, con 300 a circa l'8%.
 - Tieni da parte qualche foto, buona e difettosa, per verificare il risultato.
+
+## La pagella
+
+![Pagella di un prodotto di prova: difettosi persi, buoni scartati e consigli](docs/pagella.jpg)
+
+Dopo ogni "Crea modello" Occhiolino si mette alla prova: a turno tiene da parte una parte delle foto, rifà il modello con le altre e giudica quelle escluse. Poi mostra le foto sbagliate e dice cosa aggiungere.
+
+Verificata su 14 prodotti con 19-20 difettosi, confrontando la stima con il test su foto mai viste:
+
+| Giudizio della pagella | Prodotti | Difettosi persi: stima | Difettosi persi: test |
+|---|---|---|---|
+| Buon punto di partenza | chiave, pastiglia, pillola, vite, pcb1 | 0% | 0-3% |
+| Promettente, ma da confermare | pcb2, capsule, candele, maccheroni 2, snack | 5-15% | 3-15% |
+| Non ancora affidabile | terminale, connettore, encoder, lama | 42-80% | 30-50% |
+
+- **Difettosi persi: stima utile.** Ordina bene i prodotti (correlazione 0,95) e su quelli difficili è pessimista. In 13 casi su 14 il valore del test cade nell'intervallo indicato.
+- **Buoni scartati: stima poco utile.** Viene sempre 5-8%, perché la soglia è scelta per scartarne circa il 5%. Nel test si va da 0% a 15%, e al 50% sulla lama. Si scopre solo provando foto buone di altri giorni.
+
+I dati sono in `results/pagella.json` e si rifanno con `python -m qc.pagella_test` (circa 40 minuti su M1).
 
 ## Come funziona
 
