@@ -1,0 +1,346 @@
+[
+ {
+  "product": "05 cable end sleeve",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 30,
+   "n_good_test": 75,
+   "0": {
+    "auroc": 0.7617777777777778,
+    "missed": 0.9333333333333333,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.8337777777777777,
+    "missed": 0.9333333333333333,
+    "false_reject": 0.0
+   },
+   "20": {
+    "auroc": 0.9337777777777778,
+    "missed": 0.36666666666666664,
+    "false_reject": 0.013333333333333334
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 30,
+   "n_good_test": 75,
+   "0": {
+    "auroc": 0.8257777777777777,
+    "missed": 0.8,
+    "false_reject": 0.02666666666666667
+   },
+   "5": {
+    "auroc": 0.8604444444444445,
+    "missed": 0.7,
+    "false_reject": 0.02666666666666667
+   },
+   "20": {
+    "auroc": 0.9391111111111111,
+    "missed": 0.36666666666666664,
+    "false_reject": 0.04
+   }
+  }
+ },
+ {
+  "product": "08 ethernet connector",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 20,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.945,
+    "missed": 0.3,
+    "false_reject": 0.05
+   },
+   "5": {
+    "auroc": 0.925,
+    "missed": 0.25,
+    "false_reject": 0.05
+   },
+   "20": {
+    "auroc": 0.9575,
+    "missed": 0.35,
+    "false_reject": 0.05
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 20,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.88,
+    "missed": 0.45,
+    "false_reject": 0.05
+   },
+   "5": {
+    "auroc": 0.855,
+    "missed": 0.4,
+    "false_reject": 0.05
+   },
+   "20": {
+    "auroc": 0.8899999999999999,
+    "missed": 0.5,
+    "false_reject": 0.05
+   }
+  }
+ },
+ {
+  "product": "12 rotary encoder",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 10,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.72,
+    "missed": 0.4,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.7949999999999999,
+    "missed": 0.4,
+    "false_reject": 0.05
+   },
+   "20": {
+    "auroc": 0.83,
+    "missed": 0.3,
+    "false_reject": 0.15
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 10,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.755,
+    "missed": 0.6,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.84,
+    "missed": 0.5,
+    "false_reject": 0.0
+   },
+   "20": {
+    "auroc": 0.8350000000000001,
+    "missed": 0.3,
+    "false_reject": 0.1
+   }
+  }
+ },
+ {
+  "product": "28 key",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 20,
+   "n_good_test": 35,
+   "0": {
+    "auroc": 0.9814285714285714,
+    "missed": 0.05,
+    "false_reject": 0.05714285714285714
+   },
+   "5": {
+    "auroc": 1.0,
+    "missed": 0.0,
+    "false_reject": 0.08571428571428572
+   },
+   "20": {
+    "auroc": 1.0,
+    "missed": 0.0,
+    "false_reject": 0.05714285714285714
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 20,
+   "n_good_test": 35,
+   "0": {
+    "auroc": 0.9971428571428571,
+    "missed": 0.05,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 1.0,
+    "missed": 0.0,
+    "false_reject": 0.0
+   },
+   "20": {
+    "auroc": 1.0,
+    "missed": 0.0,
+    "false_reject": 0.0
+   }
+  }
+ },
+ {
+  "product": "35 pink tablet",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 50,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.9079999999999999,
+    "missed": 0.28,
+    "false_reject": 0.1
+   },
+   "5": {
+    "auroc": 0.999,
+    "missed": 0.0,
+    "false_reject": 0.2
+   },
+   "20": {
+    "auroc": 0.998,
+    "missed": 0.02,
+    "false_reject": 0.1
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 50,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.911,
+    "missed": 0.24,
+    "false_reject": 0.05
+   },
+   "5": {
+    "auroc": 0.999,
+    "missed": 0.0,
+    "false_reject": 0.15
+   },
+   "20": {
+    "auroc": 0.996,
+    "missed": 0.04,
+    "false_reject": 0.05
+   }
+  }
+ },
+ {
+  "product": "38 round pill",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 72,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.9791666666666666,
+    "missed": 0.1527777777777778,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.9965277777777778,
+    "missed": 0.05555555555555555,
+    "false_reject": 0.0
+   },
+   "20": {
+    "auroc": 0.9993055555555556,
+    "missed": 0.027777777777777776,
+    "false_reject": 0.0
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 72,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.9909722222222223,
+    "missed": 0.06944444444444445,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.9965277777777778,
+    "missed": 0.013888888888888888,
+    "false_reject": 0.1
+   },
+   "20": {
+    "auroc": 0.9986111111111111,
+    "missed": 0.013888888888888888,
+    "false_reject": 0.05
+   }
+  }
+ },
+ {
+  "product": "39 self-tapping bolt",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 130,
+   "n_good_test": 50,
+   "0": {
+    "auroc": 0.992923076923077,
+    "missed": 0.015384615384615385,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.9935384615384615,
+    "missed": 0.007692307692307693,
+    "false_reject": 0.06
+   },
+   "20": {
+    "auroc": 0.9927692307692308,
+    "missed": 0.015384615384615385,
+    "false_reject": 0.04
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 130,
+   "n_good_test": 50,
+   "0": {
+    "auroc": 0.9926153846153846,
+    "missed": 0.015384615384615385,
+    "false_reject": 0.0
+   },
+   "5": {
+    "auroc": 0.9936923076923077,
+    "missed": 0.007692307692307693,
+    "false_reject": 0.06
+   },
+   "20": {
+    "auroc": 0.992923076923077,
+    "missed": 0.015384615384615385,
+    "false_reject": 0.04
+   }
+  }
+ },
+ {
+  "product": "48 saw blade",
+  "congelato": {
+   "zoom": false,
+   "n_bad_test": 10,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.5449999999999999,
+    "missed": 0.5,
+    "false_reject": 0.5
+   },
+   "5": {
+    "auroc": 0.595,
+    "missed": 0.6,
+    "false_reject": 0.45
+   },
+   "20": {
+    "auroc": 0.67,
+    "missed": 0.5,
+    "false_reject": 0.5
+   }
+  },
+  "lora": {
+   "zoom": false,
+   "n_bad_test": 10,
+   "n_good_test": 20,
+   "0": {
+    "auroc": 0.5900000000000001,
+    "missed": 0.7,
+    "false_reject": 0.45
+   },
+   "5": {
+    "auroc": 0.615,
+    "missed": 0.7,
+    "false_reject": 0.4
+   },
+   "20": {
+    "auroc": 0.6950000000000001,
+    "missed": 0.5,
+    "false_reject": 0.4
+   }
+  }
+ }
+]

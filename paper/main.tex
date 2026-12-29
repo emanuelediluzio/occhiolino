@@ -1,0 +1,164 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.9cm,columnsep=0.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,multirow,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\tabcolsep}{4pt}
+\input{generated/card}
+\input{generated/lora}
+\newcommand{\sys}{Occhiolino}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\title{\Large\bfseries \sys: Few-Shot Visual Inspection on an Ordinary Computer,\\and How Far It Transfers to New Products}
+\author{Emanuele Di Luzio}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent \input{abstract}
+\end{abstract}
+
+\section{Introduction}
+A small manufacturer who wants automatic visual inspection usually has many photos of good parts, a handful of defective ones, one computer without a dedicated accelerator, and one practical question: \emph{how many defective parts will slip through on my product?} Research answers a slightly different question. Papers report the area under the ROC curve (AUROC) averaged over public benchmarks, a measure that needs no decision threshold, and that is computed on the same benchmarks on which methods are developed.
+
+This paper describes \sys, an inspection system built for that user, and measures it in the terms the user cares about: the share of defective parts that are missed, and the share of good parts that are rejected, at a threshold chosen only from good photos. It makes four contributions.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{A system} that combines a memory of good patches, a tiny defect head trained on 5--20 marked photos, and automatic magnification of small separate pieces, all on top of a frozen DINOv3 ViT-S/16~\citep{dinov3}. A product model is created in about one minute on an Apple M1 (Section~\ref{sec:method}).
+\item \textbf{A transfer test.} The system was developed on the 12 products of VisA~\citep{visa}, then measured on 8 products of VIADUCT~\citep{viaduct} selected before any result was seen. Missed defects rise from 6\% to 20\% (Section~\ref{sec:transfer}).
+\item \textbf{A report card}: cross-validation on the user's own photos that estimates missed defects before deployment. We check it against held-out tests on \cardN{} products and show where it works and where it cannot (Section~\ref{sec:card}).
+\item \textbf{A record of what did and did not help}, including cross-product fine-tuning of the backbone (Section~\ref{sec:lora}) and several ideas from the recent literature (Section~\ref{sec:negative}).
+\end{itemize}
+We do not claim state-of-the-art accuracy: we did not run other systems under our protocol, and we say so wherever a comparison might be read into the numbers.
+
+\section{Related work}
+\paragraph{Memories of good patches.} PatchCore~\citep{patchcore} stores patch features of good images and scores a test patch by its distance to the nearest stored one. AnomalyDINO~\citep{anomalydino} applies the idea to DINOv2~\citep{dinov2} features in the few-shot setting. LocalSubspaceAD~\citep{localsubspace} replaces the memory with a mixture of local principal subspaces. Chen and Yu~\citep{budgeted} re-examine only suspicious images at higher resolution.
+\paragraph{Learning normality.} Dinomaly~\citep{dinomaly,dinomaly2} trains a decoder to reconstruct features of good images. FoundAD~\citep{foundad} learns a projection onto the manifold of natural images using synthetic anomalies, and reports its best results with DINOv3.
+\paragraph{Transfer across products.} InCTRL~\citep{inctrl} and ResAD++~\citep{resadpp} train once on an auxiliary dataset, on residuals between a query and a few normal references, and then face new classes without retraining. Our generic head and our fine-tuning experiment follow this line.
+\paragraph{Using a few real defects.} DRA~\citep{dra} learns from a few labelled anomalies while trying to remain sensitive to unseen ones; SuperSimpleNet~\citep{supersimplenet} covers all supervision regimes; IDEAL~\citep{ideal} uses normal and anomalous references together. AnomSwap~\citep{anomswap} finds that synthetic anomalies often replace real ones for image-level decisions, but not always for localisation.
+\paragraph{Thresholds.} Deng~\citep{deng} and Thai and Nguyen~\citep{cress} show that few good images cannot certify a low false-alarm rate, and Choi~\citep{cta} studies thresholds under changing light. Our results on rejected good parts are a practical instance of this problem.
+
+\section{Method}\label{sec:method}
+\paragraph{Features.} A photo is resized so that its long side covers 48 patches of $16\times16$ pixels, keeping its proportions. From the frozen DINOv3 ViT-S/16 we take the normalised outputs of blocks 6, 9 and 12 and concatenate them into a vector $f_p\in\mathbb{R}^{1152}$ for each patch $p$.
+
+\paragraph{Memory.} The bank $\mathcal{B}$ holds up to 60{,}000 $\ell_2$-normalised patch vectors of good photos. The novelty of a patch is its cosine distance to the bank,
+\begin{equation}
+n_p = 1-\max_{b\in\mathcal{B}}\left\langle \tfrac{f_p}{\lVert f_p\rVert},\, b\right\rangle ,\label{eq:nov}
+\end{equation}
+and the score of a photo is the mean of its top 1\% patches. On whole photos we add a second score that uses only the 384 dimensions of block 12 and the top 0.1\% of patches. The last block appears to describe shape more than texture, and complements the first score.
+
+\paragraph{Defect head.} With at least five marked defective photos, a convolutional head ($1\times1$, $3\times3$ and $1\times1$ convolutions, 128 channels) is trained on the product to predict which patches are defective. The loss is a weighted binary cross-entropy plus a Dice term. Training takes 300 steps on original photos, then 100 on mirrored ones. The photo score is the mean of the top 0.2\% patches.
+
+\paragraph{Generic head.} With fewer than five marked photos we use a head trained once on other products. Its input is not $f_p$ but the difference between $f_p$ and its nearest patch in the bank, which has a similar meaning on every product, as in residual learning~\citep{inctrl,resadpp}.
+
+\paragraph{Decision.} One third of the good photos is kept out of the memory. On these, each score $s_k$ is standardised with mean $\mu_k$ and deviation $\sigma_k$, and the scores are added:
+\begin{equation}
+S(x)=\sum_k \frac{s_k(x)-\mu_k}{\sigma_k},\qquad \text{reject if } S(x)>q_{0.95},
+\end{equation}
+where $q_{0.95}$ is the 95th percentile of $S$ on the same held-out good photos. No defective photo is used to choose the threshold.
+
+\paragraph{Magnifying small pieces.} When a photo contains several small pieces, a defect can be smaller than a single patch. A classical segmentation (colour difference from the border, Otsu threshold, connected components) looks for separate pieces on a uniform background. If at least 95\% of the good photos contain the same number of pieces, between 2 and 12, and the pieces are small, each piece is cropped and analysed on its own $32\times32$ grid, and the photo takes the score of its worst piece. A photo with a different number of pieces is rejected. The rule needs no user input; on VisA it selects candle, macaroni1 and macaroni2.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{generated/examples}
+\caption{Defective test photos from VisA. Top: the annotated defect, in green. Bottom: the region found by the system, in red. These are correct detections chosen for illustration; error rates are in Tables~\ref{tab:visa} and~\ref{tab:viaduct}. Photos: VisA~\citep{visa}, CC BY 4.0, with overlays added.}\label{fig:examples}
+\end{figure*}
+
+\section{Protocol}
+\paragraph{VisA (development).} For each of the 12 products we draw disjoint sets: 50 good and 20 defective photos for training, 50 and 20 for validation, 150 and 60 for testing. The memory uses the 50 training photos and the threshold the 50 good validation photos. Heads are trained once. The generic head is always trained without the product's family (the four circuit boards form one family, as do the two macaroni and the two fryum products).
+
+\paragraph{VIADUCT (transfer).} We use 8 of the 49 products, chosen before seeing any result, with the dataset's own good splits: 40--145 good photos in memory and 15--70 for the threshold. Up to 20 defective photos are drawn for training, always leaving at least 10 for testing.
+
+\paragraph{Measures.} We report AUROC, \emph{missed} (defective photos accepted, \%) and \emph{rejected} (good photos rejected, \%). With 60 defective photos per product, one photo is worth 1.7 points; on two VIADUCT products, with only 10, it is worth 10 points. Means are over products.
+
+\paragraph{How clean the tests are.} The VisA test photos were consulted several times while the system grew, so the VisA numbers are optimistic. The VIADUCT products played no part in the design of the system and first served to confirm the last-block score. They were later reused in the experiments of Sections~\ref{sec:card}, \ref{sec:lora} and~\ref{sec:negative}, and are therefore no longer untouched.
+
+\section{Results}
+\subsection{Development products}
+Table~\ref{tab:visa} gives the VisA results. With only good photos the system misses 15.4\% of defective parts, and 20 marked defects reduce this to 6.2\%. The mean AUROC of 98.6 hides large differences: pcb4 and macaroni1 lose no defective part, while pcb2 loses 15\%.
+
+\begin{table*}[t]\centering\small
+\caption{VisA, 60 defective and 150 good test photos per product. $^{\ast}$Pieces magnified automatically. Development dataset: optimistic.}\label{tab:visa}
+\begin{tabular}{lrrrrrrrrr}\toprule
+& \multicolumn{3}{c}{No labelled defects} & \multicolumn{3}{c}{5 labelled defects} & \multicolumn{3}{c}{20 labelled defects}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Product & AUROC & Missed & Rejected & AUROC & Missed & Rejected & AUROC & Missed & Rejected\\ \midrule
+\tabinput{generated/visa.tex}
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Products from another dataset}\label{sec:transfer}
+On VIADUCT the same system, with the same settings, misses three times as many defective parts (Table~\ref{tab:viaduct}, Figure~\ref{fig:missed}). The mean is not a good summary, because products split into two groups. On key, tablet, pill and bolt, with 20 marked defects, it misses at most 3\%. On cable end sleeve, connector and encoder it misses 30--37\%, and on the saw blade it is close to guessing: defects are tiny and resemble the natural stains of good blades. An average AUROC on a familiar benchmark predicted neither group.
+
+Real defective photos are the most effective remedy we found. On VIADUCT they reduce missed defects from 36.0\% to 28.1\% with five photos, and to 19.7\% with 19--20.
+
+\begin{table*}[t]\centering\small
+\caption{VIADUCT, 8 products selected before seeing results. Test column: defective/good photos.}\label{tab:viaduct}
+\begin{tabular}{lrrrrrrrrrr}\toprule
+& & \multicolumn{3}{c}{No labelled defects} & \multicolumn{3}{c}{5 labelled defects} & \multicolumn{3}{c}{19--20 labelled defects}\\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Product & Test & AUROC & Missed & Rejected & AUROC & Missed & Rejected & AUROC & Missed & Rejected\\ \midrule
+\tabinput{generated/viaduct.tex}
+\bottomrule\end{tabular}\end{table*}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.94\textwidth]{generated/missed}
+\caption{Missed defective parts per product. The products used for development (left) are easier than new ones (right), and results on new products vary widely.}\label{fig:missed}
+\end{figure*}
+
+\subsection{Components}
+\paragraph{Last-block score.} Table~\ref{tab:memory} adds the last-block score to the three-block memory. On VIADUCT the AUROC rises by 1.4--2.0 points at every level of supervision. On VisA, on whole photos, the change is mixed (from $-0.5$ to $+0.4$), and with 20 defects the mean gets worse. That loss comes largely from the macaroni products, on which the deployed system magnifies the pieces and switches this score off.
+
+\begin{table}[t]\centering\small
+\caption{Effect of the last-block score. Whole photos only, without magnification. $k$: labelled defects; A: AUROC, M: missed, R: rejected.}\label{tab:memory}
+\begin{tabular}{llrrrrrr}\toprule
+& & \multicolumn{3}{c}{VisA} & \multicolumn{3}{c}{VIADUCT}\\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$k$ & Memory & A & M & R & A & M & R\\ \midrule
+\tabinput{generated/memory.tex}
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Magnification.} It is the largest single improvement we measured (Table~\ref{tab:zoom}). On macaroni1, missed defects without any labelled defect fall from 63\% to zero. On candle the gain in missed defects comes with more rejected good parts.
+
+\begin{table}[t]\centering\small
+\caption{Whole photo against magnified pieces, on the products where magnification activates.}\label{tab:zoom}
+\begin{tabular}{lrrrrrrr}\toprule
+& & \multicolumn{3}{c}{Whole photo} & \multicolumn{3}{c}{Magnified}\\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Product & $k$ & A & M & R & A & M & R\\ \midrule
+\tabinput{generated/zoom.tex}
+\bottomrule\end{tabular}\end{table}
+
+\section{A report card for each product}\label{sec:card}
+Since benchmark averages do not predict the result on a new product, the system estimates it from the user's own photos. Good photos are divided into three parts: in turn, two build the memory and one sets the threshold, and each good photo is judged by a threshold computed from the others. Defective photos are divided into up to six groups, each judged by a head that never saw it. The user sees the number of missed defects with a 90\% Clopper--Pearson interval, the photos that were judged wrongly, and advice on which photos to add. It takes 2--4 minutes on an M1.
+
+We compared the estimate with the held-out test on \cardN{} products with 19--20 defective photos (8 from VIADUCT and 6 from VisA; Figure~\ref{fig:card}). For missed defects the correlation is \cardCorr, and the test value falls inside the interval for \cardInside{} of \cardN{} products. On hard products the estimate is pessimistic, probably because each trial model learns from fewer defects than the final one.
+
+For rejected good parts the estimate is \emph{uninformative}: it is always \cardEstFR\%, because the threshold is defined to reject about 5\% of photos like those available, while the test ranges from 0 to 50\% (correlation \cardCorrFR). No reuse of the same photos can reveal how the product will look on another day. The software therefore shows this number without an interval and tells the user that it says little.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{generated/report}
+\caption{Report-card estimate against held-out test, one point per product. Left: missed defects, with 90\% intervals. Right: rejected good parts, where the estimate carries no information.}\label{fig:card}
+\end{figure}
+
+\input{lora_section}
+
+\section{What did not help}\label{sec:negative}
+All of these were evaluated on development photos unless noted.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Local subspaces}~\citep{localsubspace}, our reimplementation with ViT-S features and 50 good photos: alone, 92.3 AUROC at best against 94.3 for our memory. Added to it, 94.9 at best among six variants, a gain that comes from the macaroni photos already handled by magnification.
+\item \textbf{A reconstruction decoder} in the style of Dinomaly~\citep{dinomaly}, reduced to 2000 steps: about 40 minutes per product on an M1 for one point on capsules and none on pcb2 over the last-block memory. The original trains far longer on stronger hardware, so this says nothing about the method at full scale.
+\item \textbf{Last block alone}, close to AnomalyDINO~\citep{anomalydino}: capsules improve from 86.6 to 95.2 AUROC, but macaroni2 falls from 88.5 to 72.5.
+\item \textbf{Higher resolution}: on capsules, 1.3$\times$ changes nothing, 1.7$\times$ and 2$\times$ in tiles are worse.
+\item \textbf{Rotated or mirrored photos in the memory}, and \textbf{magnifying a single piece} (both on VIADUCT): no gain.
+\item \textbf{Fine-tuning the last two blocks on one product}: 98.2 against 97.9 validation AUROC on capsules, too little to justify a separate backbone for each product.
+\end{itemize}
+
+\section{Limitations}
+The numbers come from one split and, for most products, one training run, so differences of a few points are not meaningful. Test sets are small, especially on VIADUCT. We did not run competing systems under the same protocol. We tested 8 of 49 VIADUCT products. Both datasets were photographed in controlled conditions: we have no evidence from a production line, and changes in light, camera or batch are likely to increase rejections. With 50 good photos, a threshold aimed at 5\% can by chance reject 12\% of future good parts even if nothing changes. The system is a prototype and should not decide alone on safety-critical parts.
+
+\section{Conclusion}
+A frozen general-purpose backbone, a memory of good parts and a head of a few layers are enough for useful inspection of some products on an ordinary computer. They are not enough for all, and benchmark averages do not say which. The two things that helped most were simple: looking at small pieces up close, and a few photos of real defects. We suggest that few-shot inspection systems be judged on products outside their development data, at a threshold set without defects, and that they tell each user how they are likely to perform on that user's product.
+
+\paragraph{Reproducibility.} Every table and data figure is generated from stored result files by one script. VisA and VIADUCT are available under CC BY 4.0. This work uses DINOv3, distributed by Meta under its own licence.
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

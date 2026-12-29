@@ -18,6 +18,10 @@ def device():
 
 
 def load_backbone(name=DEFAULT_MODEL):
+    """name: una cartella di models/, con "+lora" in fondo per la versione rifinita da qc.lora."""
+    if name.endswith("+lora"):
+        from .lora import LORA, load_lora
+        return load_lora(load_backbone(name.removesuffix("+lora")), torch.load(LORA, weights_only=True))
     return AutoModel.from_pretrained(ROOT / "models" / name).eval().to(device())
 
 

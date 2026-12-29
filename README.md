@@ -4,6 +4,8 @@
 
 Usa [DINOv3](https://ai.meta.com/dinov3/) di Meta e gira in locale: le foto non lasciano il computer.
 
+**Paper:** metodo, test e risultati negativi sono descritti in inglese in [paper/main.pdf](paper/main.pdf).
+
 ![Esempi: in verde il difetto vero, in rosso la zona trovata dal modello](docs/esempi.jpg)
 
 *Foto di test mai usate in addestramento. In verde il difetto segnato a mano, in rosso la zona trovata da Occhiolino.*
@@ -19,6 +21,10 @@ Dopo l'[installazione](#installazione) si apre l'app, che gira nel browser ma re
 1. **Prepara.** Crea un prodotto, trascina le foto dei pezzi buoni (almeno 15, meglio 75 o più) e, se le hai, dei difettosi (da 5 in su, meglio 20). Su ogni difettoso segna il difetto con un rettangolo.
 2. **Crea modello.** Un pulsante; richiede circa 1 minuto, più 2-4 per la [pagella](#la-pagella), che stima quanti difettosi il modello perde.
 3. **Controlla.** Trascina le foto nuove: per ognuna ricevi OK o NOK, con la zona sospetta in rosso. Se sbaglia, aggiungi la foto ai buoni o ai difettosi e ricrea il modello.
+
+![Occhiolino con lo schermo di un telefono: foto, creazione del modello e pagella](docs/telefono.jpg)
+
+*L'app su uno schermo largo come quello di un iPhone, simulato nel browser. L'app risponde solo dal computer su cui gira: dal telefono vero non è raggiungibile.*
 
 Accetta anche le foto HEIC dell'iPhone. Foto e modelli restano in `prodotti/`, che non finisce nel repo.
 
@@ -65,6 +71,56 @@ Verificata su 14 prodotti con 19-20 difettosi, confrontando la stima con il test
 - **Buoni scartati: stima poco utile.** Viene sempre 5-8%, perché la soglia è scelta per scartarne circa il 5%. Nel test si va da 0% a 15%, e al 50% sulla lama. Si scopre solo provando foto buone di altri giorni.
 
 I dati sono in `results/pagella.json` e si rifanno con `python -m qc.pagella_test` (circa 40 minuti su M1).
+
+## Fine-tuning: come adattarlo
+
+Ci sono tre livelli, dal più semplice al più impegnativo. Per quasi tutti basta il primo.
+
+| Livello | Cosa si addestra | Cosa serve | Tempo su M1 |
+|---|---|---|---|
+| **1. Il tuo prodotto** | La testa difetti; DINOv3 resta congelato | Almeno 5 difettosi segnati, meglio 20 | circa 1 minuto |
+| **2. Base generica** | La testa usata quando non ci sono difettosi | I 12 prodotti di VisA | circa 15 minuti |
+| **3. DINOv3 stesso** | 73.728 parametri [LoRA](https://arxiv.org/abs/2106.09685) negli ultimi 6 blocchi | Più prodotti, ognuno con 15 buoni e 5 difettosi segnati | circa 5 minuti |
+
+**Livello 1.** È il pulsante "Crea modello" dell'app, oppure:
+
+```bash
+.venv/bin/python -m qc.inspect fit mio_prodotto
+```
+
+**Livello 2.** Rifà `base/base.pt`:
+
+```bash
+.venv/bin/python -m qc.generic cache && .venv/bin/python -m qc.generic build
+```
+
+**Livello 3.** Rifinisce DINOv3 sui tuoi prodotti (senza `--products` usa VisA) e riscrive `base/lora.pt`:
+
+```bash
+.venv/bin/python -m qc.lora build --products prodotti/viti prodotti/tappi prodotti/molle
+```
+
+Poi crea il modello di un prodotto **nuovo** con la versione rifinita e confronta le due pagelle:
+
+```bash
+.venv/bin/python -m qc.inspect fit mio_prodotto --model dinov3-small+lora
+.venv/bin/python -m qc.pagella mio_prodotto
+.venv/bin/python -m qc.pagella mio_prodotto --model dinov3-small+lora
+```
+
+- Il confronto vale solo su un prodotto **non** usato nel fine-tuning: su quelli già visti la pagella è troppo ottimista.
+- Dopo un nuovo `build` vanno ricreati i modelli fatti con `+lora`.
+- L'app usa sempre DINOv3 congelato, perché il livello 3 non ha dimostrato vantaggi su prodotti di un altro dataset:
+
+| Prova | Difettosi forniti | Congelato | Rifinito | Differenza (intervallo 95%) |
+|---|---|---|---|---|
+| VisA, famiglie escluse: AUROC | nessuno | 94,3 | **97,3** | +3,0 (da +0,6 a +6,3) |
+| VisA, famiglie escluse: AUROC | 20 | 98,1 | 98,5 | +0,4 (da -0,1 a +1,0) |
+| VIADUCT: AUROC | nessuno | 85,4 | 86,8 | +1,4 (da -1,3 a +3,6) |
+| VIADUCT: difettosi persi | 19-20 | 19,7% | 21,7% | +2,0 (da -0,3 a +5,9) |
+| VIADUCT: buoni scartati | 19-20 | 11,4% | 9,1% | -2,3 (da -5,5 a +1,0) |
+
+Su VisA sono foto di validazione, su VIADUCT di test. Escludere alcuni prodotti dello stesso dataset faceva sembrare il fine-tuning molto più utile di quanto sia altrove.
 
 ## Come funziona
 
@@ -153,6 +209,8 @@ Misure su foto intere, senza ingrandimento e senza il punteggio dell'ultimo stra
 | **Tre strati + ultimo strato, sulle foto intere** | **Adottata.** Sui prodotti nuovi +1,5-2 punti di AUROC. Su VisA migliora con 0 e 5 difettosi, con 20 nessuna differenza |
 | Rete che ricostruisce i pezzi buoni, come [Dinomaly](https://arxiv.org/abs/2405.14325) (versione ridotta, 2000 passi) | Circa 40 minuti per prodotto su M1. Su pcb2 pari alla memoria con il solo ultimo strato (94,2), sulle capsule +1: scartata |
 | Risoluzione 1,5× e memoria senza limite di dimensione | Differenze sotto 1 punto sulla configurazione scelta: scartate |
+| Sottospazi locali, come [LocalSubspaceAD](https://arxiv.org/abs/2611.32424) | Da soli peggio della memoria (92,3 contro 94,3). Sommati +0,65, ma quasi solo sui maccheroni, già risolti dall'ingrandimento: scartati |
+| Fine-tuning di DINOv3 su molti prodotti (LoRA) | +3 punti su VisA, nessun vantaggio dimostrato su VIADUCT: resta un'[opzione](#fine-tuning-come-adattarlo) |
 | Foto ruotate o specchiate nella memoria | Nessun guadagno: scartata |
 | Ingrandire anche il pezzo singolo | Nessun guadagno: scartata |
 
@@ -218,6 +276,10 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 .venv/bin/python -m qc.generic build       # ricrea base/base.pt
 .venv/bin/python -m qc.zoom_test macaroni1 macaroni2 candle   # pezzi ingranditi (circa 20 minuti)
 .venv/bin/python -m qc.confirm             # 8 prodotti VIADUCT (circa 20 minuti)
+.venv/bin/python -m qc.lora dev            # fine-tuning su metà famiglie, giudizio sulle altre (circa 20 minuti)
+.venv/bin/python -m qc.lora build          # ricrea base/lora.pt (circa 5 minuti)
+.venv/bin/python -m qc.lora_test viaduct   # congelato contro rifinito (circa 55 minuti)
+.venv/bin/python -m qc.subspace            # sottospazi locali (circa 5 minuti)
 .venv/bin/python -m qc.train --test        # quattro prodotti, 3 addestramenti (circa 10 minuti)
 .venv/bin/python -m qc.features            # confronto DINOv2/DINOv3: estrae le feature (circa 5 GB)
 .venv/bin/python -m qc.evaluate            # poi misura; --model dinov2-small a entrambi per DINOv2
@@ -241,6 +303,9 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 | `qc/memory_test.py`, `qc/memory_all.py` | Esperimenti: strati e punteggi della memoria |
 | `qc/resolution.py` | Esperimento: risoluzioni diverse |
 | `qc/finetune.py` | Esperimento: riaddestrare gli ultimi strati di DINOv3 |
+| `qc/lora.py`, `qc/lora_test.py` | Fine-tuning di DINOv3 su molti prodotti e suo test |
+| `qc/subspace.py` | Esperimento: sottospazi locali |
+| `paper/` | Paper in LaTeX; `make_assets.py` genera tabelle e figure da `results/` |
 | `qc/inspect.py` | Crea il modello finale e ispeziona foto |
 | `qc/sheet.py` | Genera il foglio di esempi |
 
@@ -248,5 +313,5 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 
 - **Foto:** dataset [VisA](https://github.com/amazon-science/spot-diff) di Amazon, CC BY 4.0. Le immagini in `docs/` ne derivano, con maschere ed evidenziazioni aggiunte. Zou et al., *SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation*, ECCV 2022.
 - **VIADUCT:** Fraunhofer, CC BY 4.0. Usato solo per le misure; le foto non sono in questo repo.
-- **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature, perciò è accompagnata da una [copia della licenza](base/LICENSE-DINOv3.md).
+- **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature e `base/lora.pt` ne modifica gli ultimi strati, perciò sono accompagnati da una [copia della licenza](base/LICENSE-DINOv3.md).
 - **DINOv2:** Apache 2.0.

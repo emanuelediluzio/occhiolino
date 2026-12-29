@@ -80,7 +80,7 @@ def fit(product, name=DEFAULT_MODEL, out=None, log=print):
         generic = False
     else:
         bank = MemoryBank(load_features(model, [it for it in train if it[1] is None], grid)[0])
-        if not zoom:  # la base generica e' stata provata solo su foto intere
+        if not zoom and not name.endswith("+lora"):  # la base e' stata addestrata su DINOv3 congelato e foto intere
             head, generic = load_base(), True
     log("Scelgo la soglia")
     last = None if zoom else bank.last_layer()  # sui pezzi ingranditi l'ultimo strato peggiora

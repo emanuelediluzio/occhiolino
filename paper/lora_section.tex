@@ -1,0 +1,20 @@
+\section{Does fine-tuning the backbone transfer?}\label{sec:lora}
+\paragraph{Method.} A natural next step is to teach the backbone what a defect looks like on many products, and then use it unchanged on a new one. Following the in-context idea of InCTRL~\citep{inctrl}, each training step imitates deployment: a product is drawn, four good photos act as the memory, and two good and two defective photos act as queries. We add LoRA matrices~\citep{lora} of rank 8 to the query and value projections of the last six blocks (73{,}728 trainable parameters) and train them so that the novelty in Eq.~\eqref{eq:nov}, after a learned scale and offset, separates defective patches from good ones, with the same loss as the defect head. The memory is computed without gradients. Training takes about five minutes on an M1.
+
+\paragraph{Validation within VisA.} We split the seven product families into two halves, and judge each half with a backbone tuned on the other. No product, nor any similar product, is seen in training. Without labelled defects the mean AUROC rises from \loraFrozen{} to \loraShort. With 400 steps instead of 150 it reaches \loraLong, but only thanks to the macaroni: on the other ten products 150 steps give \plainShort{} and 400 give \plainLong{} (frozen: \plainFrozen). We fixed 150 steps on this evidence, retrained on all 12 products, and then ran the VIADUCT test once.
+
+\paragraph{Test on VIADUCT.} The gain does not carry over (Table~\ref{tab:lora}, Figure~\ref{fig:lora}). Every interval on VIADUCT includes zero. Some products improve (cable end sleeve), others get worse (ethernet connector), and with 20 labelled defects missed parts go from 19.7\% to 21.7\% while rejected parts go from 11.4\% to 9.1\%.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{Frozen against tuned backbone. $k$: labelled defects. Last column: mean difference with a 95\% bootstrap interval over products. Whole photos and no generic head, so the $k{=}0$ rows differ from Table~\ref{tab:viaduct}.}\label{tab:lora}
+\begin{tabular}{lllrrr}\toprule
+Data & $k$ & Measure & Frozen & Tuned & Difference\\ \midrule
+\tabinput{generated/lora_table.tex}
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\columnwidth]{generated/lora}
+\caption{Each line is a product, the thick line is the mean. Holding out product families within one dataset suggests a benefit that does not appear on another dataset.}\label{fig:lora}
+\end{figure}
+
+\paragraph{Reading.} Holding out \emph{products} is not the same as holding out a \emph{dataset}. Products of one dataset share cameras, backgrounds, lighting and, above all, the way defects were made and annotated. A tuned backbone can learn these regularities, and leave-family-out validation then rewards it. We cannot separate this explanation from others with our data: much of the gain within VisA comes from capsules and the macaroni, and eight products give wide intervals. The practical conclusion is nevertheless clear: had we stopped at the within-dataset result, we would have shipped a change with no demonstrated benefit. The deployed system keeps the frozen backbone, and the tuned one is an option. Twelve products are few; a larger and more varied training set could give a different answer.

@@ -66,7 +66,7 @@ def evaluate(good, bad, name=DEFAULT_MODEL, seed=0):
     feats = load_features(model, items, grid)[0]
 
     # memoria: una per ogni terzo di buone escluso
-    mem, base = {}, None if use_head or side else load_base()
+    mem, base = {}, None if use_head or side or name.endswith("+lora") else load_base()
     for t in range(3):
         bank = MemoryBank(feats[torch.from_numpy(np.flatnonzero(is_good & (kind != t))).to(feats.device)])
         last = None if side else bank.last_layer()
@@ -143,7 +143,9 @@ def judge_report(r):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("product")
-    t, r = time.time(), evaluate(*photos_of(ap.parse_args().product))
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="dinov3-small+lora per la versione rifinita")
+    a = ap.parse_args()
+    t, r = time.time(), evaluate(*photos_of(a.product), a.model)
     pct = lambda v: f"tra {100 * v[0]:.0f}% e {100 * v[1]:.0f}%"
     v = judge_report(r)
     print(v["giudizio"])

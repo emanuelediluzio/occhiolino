@@ -89,7 +89,11 @@ dialog::backdrop{background:rgba(23,50,77,.72)}
 dialog canvas{display:block;margin:14px auto;max-width:100%;max-height:68vh;cursor:crosshair;touch-action:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .row>div{display:flex;gap:10px}
-@media(max-width:820px){body{display:block}aside{padding:16px}nav{flex-direction:row;flex-wrap:wrap}.result{grid-template-columns:1fr}.verdict strong{font-size:56px}.verdict svg{width:88px}}
+@media(max-width:820px){body{display:block}aside{padding:16px}nav{flex-direction:row;flex-wrap:wrap}.result{grid-template-columns:1fr}.verdict strong{font-size:56px}.verdict svg{width:88px}
+aside{gap:14px}aside form{flex-direction:row;flex-wrap:wrap}aside label{flex-basis:100%}aside input{flex:1;width:auto;min-width:0}
+/* foto in due file che scorrono di lato: il dito che scorre la pagina non resta intrappolato */
+.pics{min-height:0;max-height:none;overflow:auto hidden;grid-template:repeat(2,auto)/none;grid-auto-flow:column;grid-auto-columns:104px}
+.pics:has(.empty){display:block}.drop{padding:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <svg hidden><defs>
@@ -103,7 +107,7 @@ dialog canvas{display:block;margin:14px auto;max-width:100%;max-height:68vh;curs
 </aside>
 <main>
   <p id="msg" role="alert" hidden></p>
-  <section id="welcome" hidden><h1>Quale prodotto vuoi controllare?</h1><p style="margin-top:12px;max-width:60ch">Dai un nome al prodotto qui a sinistra. Poi carichi le foto dei pezzi buoni e Occhiolino impara a riconoscere quelli che non vanno. Le foto restano su questo computer.</p></section>
+  <section id="welcome" hidden><h1>Quale prodotto vuoi controllare?</h1><p style="margin-top:12px;max-width:60ch">Dai un nome al prodotto in “Nuovo prodotto”. Poi carichi le foto dei pezzi buoni e Occhiolino impara a riconoscere quelli che non vanno. Le foto restano su questo computer.</p></section>
   <div id="product" hidden>
     <div class="top"><h1 id="title"></h1><div class="tabs" role="tablist"><button role="tab" id="tab-prepara" aria-controls="prepara">Prepara</button><button role="tab" id="tab-controlla" aria-controls="controlla">Controlla</button></div></div>
     <section id="prepara" role="tabpanel" aria-labelledby="tab-prepara">
