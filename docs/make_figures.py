@@ -35,13 +35,13 @@ fig.savefig(ROOT / "docs/confronto-modelli.png", dpi=170, facecolor="white")
 NAMES = {"pcb1": "Scheda pcb1", "pcb2": "Scheda pcb2", "pcb3": "Scheda pcb3", "pcb4": "Scheda pcb4", "capsules": "Capsule",
          "cashew": "Anacardi", "candle": "Candele", "macaroni1": "Maccheroni 1", "macaroni2": "Maccheroni 2",
          "chewinggum": "Gomme", "fryum": "Snack", "pipe_fryum": "Snack a tubo"}
-USED = {"0 difettosi, memoria+base": ("solo pezzi buoni", "#c3cad3"), "5 difettosi, senza base": ("+ 5 difettosi", "#7ba4f4"),
-        "20 difettosi, senza base": ("+ 20 difettosi", "#1d4ed8")}
+USED = {"0 difettosi, finale": ("solo pezzi buoni", "#c3cad3"), "5 difettosi, finale": ("+ 5 difettosi", "#7ba4f4"),
+        "20 difettosi, finale": ("+ 20 difettosi", "#1d4ed8")}
 rows = {(r["category"], r["method"]): 100 * r["missed"] for r in json.loads((ROOT / "results/generica_test.json").read_text())}
 for c in ("macaroni1", "macaroni2", "candle"):  # qui si attiva l'ingrandimento dei pezzi
     zoom = {r["method"]: 100 * r["missed"] for r in json.loads((ROOT / f"results/{c}_ingrandita.json").read_text())}
     rows |= {(c, m): zoom[m.split(",")[0]] for m in USED}
-order = sorted(NAMES, key=lambda c: rows[c, "20 difettosi, senza base"])
+order = sorted(NAMES, key=lambda c: rows[c, "20 difettosi, finale"])
 fig, ax = plt.subplots(figsize=(10, 7))
 for j, (m, (name, color)) in enumerate(USED.items()):
     y, v = np.arange(len(order)) + (j - 1) * 0.27, [rows[c, m] for c in order]
@@ -57,3 +57,26 @@ ax.invert_yaxis()
 ax.legend(frameon=False, loc="upper right")
 fig.tight_layout()
 fig.savefig(ROOT / "docs/risultati.png", dpi=170, facecolor="white")
+
+NEW = {"05 cable end sleeve": "Terminale per cavi", "08 ethernet connector": "Connettore ethernet", "12 rotary encoder": "Encoder",
+       "28 key": "Chiave", "35 pink tablet": "Pastiglia rosa", "38 round pill": "Pillola", "39 self-tapping bolt": "Vite",
+       "48 saw blade": "Lama da sega"}
+rows = {(r["product"], r["method"]): 100 * r["missed"] for r in json.loads((ROOT / "results/conferma_viaduct.json").read_text())}
+USED = {"0: + ultimo strato e base": ("solo pezzi buoni", "#c3cad3"), "5: + ultimo strato": ("+ 5 difettosi", "#7ba4f4"),
+        "20: + ultimo strato": ("+ 19-20 difettosi", "#1d4ed8")}
+order = sorted(NEW, key=lambda c: rows[c, "20: + ultimo strato"])
+fig, ax = plt.subplots(figsize=(10, 5))
+for j, (m, (name, color)) in enumerate(USED.items()):
+    y, v = np.arange(len(order)) + (j - 1) * 0.27, [rows[c, m] for c in order]
+    ax.barh(y, v, 0.25, color=color, label=name)
+    for a, b in zip(y, v):
+        ax.text(b + 0.6, a, f"{b:.0f}", va="center", fontsize=8.5)
+ax.set_yticks(range(len(order)), [NEW[c] for c in order])
+ax.set_title("Prodotti nuovi: difettosi non rilevati (%)", fontsize=11, loc="left")
+ax.xaxis.set_visible(False)
+ax.tick_params(left=False)
+ax.spines[:].set_visible(False)
+ax.invert_yaxis()
+ax.legend(frameon=False, loc="upper right")
+fig.tight_layout()
+fig.savefig(ROOT / "docs/risultati-nuovi.png", dpi=170, facecolor="white")

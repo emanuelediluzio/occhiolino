@@ -33,6 +33,19 @@ class MemoryBank:
     def score(self, maps):
         return topk_mean(maps, self.TOP)
 
+    def last_layer(self):
+        """Stessi pezzi buoni, visti solo dall'ultimo strato: meno dettaglio, piu' forma. Si usa sulle foto intere."""
+        out = LastLayerBank.__new__(LastLayerBank)
+        out.bank = F.normalize(self.bank[:, -(self.bank.shape[1] // 3):], dim=-1)
+        return out
+
+
+class LastLayerBank(MemoryBank):
+    TOP = 0.001
+
+    def maps(self, feats):
+        return super().maps(feats[..., -self.bank.shape[1]:])
+
 
 class DefectHead(nn.Module):
     TOP = 0.002

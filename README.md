@@ -43,6 +43,7 @@ OK  punteggio   -1.29 (soglia 2.96) 425 ms  .../099.JPG
 
 - Stessa inquadratura e stesse proporzioni per tutte.
 - Foto buone **varie**: giorni, luci e lotti diversi. In una prova con 45 foto consecutive ha poi scartato 4 pezzi buoni su 8, presi da un altro punto della serie.
+- Più foto buone rendono la soglia più affidabile: un terzo serve a fissarla. Puntando al 5% di scarti, con 50 foto per la soglia si può arrivare per caso al 12%, con 300 a circa l'8%.
 - Tieni da parte qualche foto, buona e difettosa, per verificare il risultato.
 
 ## Come funziona
@@ -59,11 +60,13 @@ flowchart LR
     F -->|sì| H[NOK + mappa del difetto]
 ```
 
-- **Memoria:** confronta ogni zona della foto con i pezzi buoni già visti. Può segnalare anche difetti nuovi.
+- **Memoria:** confronta ogni zona della foto con i pezzi buoni già visti. Può segnalare anche difetti nuovi. Sulle foto intere guarda anche il solo ultimo strato di DINOv3, che coglie meglio la forma del pezzo.
 - **Testa difetti:** una piccola rete che indica la posizione del difetto. Con meno di 5 difettosi segnati è quella **generica** (`base/base.pt`), addestrata su 12 prodotti. Da 5 in su è addestrata sul tuo prodotto.
 - **Soglia:** scelta su foto buone tenute fuori dalla memoria, puntando a scartarne al massimo il 5%.
 
 ## Risultati
+
+### Su VisA
 
 ![Difettosi non rilevati per prodotto, con 0, 5 e 20 foto difettose](docs/risultati.png)
 
@@ -71,9 +74,25 @@ Test su 12 prodotti, ciascuno con 150 pezzi buoni e 60 difettosi mai visti. Memo
 
 | Foto difettose fornite | AUROC | Difettosi non rilevati | Buoni scartati |
 |---|---|---|---|
-| Nessuna | 96,2% | 15,6% | 7,1% |
-| 5 | 98,1% | 9,7% | 6,9% |
-| **20** | **98,7%** | **6,2%** | **6,3%** |
+| Nessuna | 96,7% | 15,4% | 7,1% |
+| 5 | 98,3% | 8,7% | 6,8% |
+| **20** | **98,6%** | **6,2%** | **6,2%** |
+
+### Su prodotti nuovi: molto peggio
+
+![Difettosi non rilevati sugli otto prodotti VIADUCT](docs/risultati-nuovi.png)
+
+VisA è servito a fare tutte le scelte, quindi i suoi numeri sono ottimisti. Questa è la prova su 8 prodotti di un altro dataset, [VIADUCT](https://fordatis.fraunhofer.de/handle/fordatis/363) del Fraunhofer, scelti prima di vedere i risultati.
+
+| Foto difettose fornite | AUROC | Difettosi non rilevati | Buoni scartati |
+|---|---|---|---|
+| Nessuna | 87,1% | 36,0% | 8,3% |
+| 5 | 89,2% | 28,1% | 11,2% |
+| 19-20 | 92,3% | 19,7% | 11,4% |
+
+- Su vite, chiave, pillola e pastiglia, con 19-20 difettosi ne perde al massimo il 3%.
+- Su terminale, connettore ed encoder ne perde il 30-37%. Sulla **lama da sega** è quasi a caso: i difetti sono minuscoli e le macchie naturali dei pezzi buoni gli somigliano.
+- Qui le foto buone sono poche (40-145, più 15-70 per la soglia) e i pezzi girati in modi diversi. Per encoder e lama il test ha solo 10 difettosi, quindi quei numeri sono indicativi.
 
 ### Pezzi piccoli: ingrandirli uno a uno
 
@@ -104,17 +123,29 @@ Per misurarla, ogni famiglia di prodotti è stata esclusa dall'addestramento del
 | 5 | **96,2** → 95,9 | 16,2 → 14,9 | 6,4 → 8,1 |
 | 20 | **97,8** → 97,4 | **8,6** → 11,1 | 6,8 → 7,1 |
 
-Misure su foto intere, senza ingrandimento. Il vantaggio è piccolo e viene soprattutto dai maccheroni, quindi la base si usa solo quando non ci sono abbastanza difettosi. A rendere il sistema generico è soprattutto DINOv3 con la memoria dei pezzi buoni.
+Misure su foto intere, senza ingrandimento e senza il punteggio dell'ultimo strato. Il vantaggio è piccolo e viene soprattutto dai maccheroni, quindi la base si usa solo quando non ci sono abbastanza difettosi. A rendere il sistema generico è soprattutto DINOv3 con la memoria dei pezzi buoni.
+
+### Cosa abbiamo provato dalla letteratura
+
+| Prova | Esito |
+|---|---|
+| Ultimo strato di DINO al posto di tre, come [AnomalyDINO](https://arxiv.org/abs/2405.14529) | Capsule da 86,6 a 95,2 di AUROC, ma maccheroni 2 da 88,5 a 72,5: da solo scartato |
+| **Tre strati + ultimo strato, sulle foto intere** | **Adottata.** Sui prodotti nuovi +1,5-2 punti di AUROC. Su VisA migliora con 0 e 5 difettosi, con 20 nessuna differenza |
+| Rete che ricostruisce i pezzi buoni, come [Dinomaly](https://arxiv.org/abs/2405.14325) (versione ridotta, 2000 passi) | Circa 40 minuti per prodotto su M1. Su pcb2 pari alla memoria con il solo ultimo strato (94,2), sulle capsule +1: scartata |
+| Risoluzione 1,5× e memoria senza limite di dimensione | Differenze sotto 1 punto sulla configurazione scelta: scartate |
+| Foto ruotate o specchiate nella memoria | Nessun guadagno: scartata |
+| Ingrandire anche il pezzo singolo | Nessun guadagno: scartata |
+
+Scelte fatte su foto di sviluppo, mai sul test. Le rotazioni e il pezzo singolo sono stati provati sugli 8 prodotti VIADUCT dopo la conferma.
 
 ### Limiti
 
-- È un prototipo, **non è pronto per la produzione**.
+- È un prototipo, **non è pronto per la produzione**. Su un prodotto nuovo i risultati vanno sempre misurati: possono essere molto peggiori di quelli su VisA.
 - I casi più difficili restano i maccheroni 2 (disposti in modo casuale: senza foto difettose ne perde il 65%, con 20 il 13%), le capsule e la scheda pcb2.
 - Sulle candele scarta troppi pezzi buoni: dal 9% al 18%.
 - L'ingrandimento richiede sfondo uniforme e pezzi che non si toccano. Un frammento molto piccolo può essere ignorato.
 - Con 60 difettosi per prodotto, differenze di pochi punti non sono significative.
 - La scelta di usare la base solo senza difettosi è stata presa guardando questo test, che per quattro prodotti era già servito a confrontare versioni precedenti. Prima di un uso reale va rifatto su foto nuove.
-- Tutte le foto vengono da un solo dataset. Su prodotti molto diversi può andare peggio.
 
 Su un Mac M1 una foto richiede circa 0,3-0,5 secondi.
 
@@ -157,6 +188,8 @@ mkdir -p data/visa
 curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar | tar -xf - -C data/visa
 ```
 
+Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofer.de/handle/fordatis/363) i file 05, 08, 12, 28, 35, 38, 39 e 48 ed estraili in `data/viaduct` (circa 470 MB).
+
 ## Rifare le misure
 
 ```bash
@@ -164,6 +197,7 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 .venv/bin/python -m qc.generic test        # test con famiglie escluse (circa 30 minuti)
 .venv/bin/python -m qc.generic build       # ricrea base/base.pt
 .venv/bin/python -m qc.zoom_test macaroni1 macaroni2 candle   # pezzi ingranditi (circa 20 minuti)
+.venv/bin/python -m qc.confirm             # 8 prodotti VIADUCT (circa 20 minuti)
 .venv/bin/python -m qc.train --test        # quattro prodotti, 3 addestramenti (circa 10 minuti)
 .venv/bin/python -m qc.features            # confronto DINOv2/DINOv3: estrae le feature (circa 5 GB)
 .venv/bin/python -m qc.evaluate            # poi misura; --model dinov2-small a entrambi per DINOv2
@@ -183,6 +217,8 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 | `qc/segna.py` | Pagina per segnare i difetti sulle proprie foto |
 | `qc/train.py` | Addestra la testa di un prodotto |
 | `qc/evaluate.py` | Confronta DINOv2 e DINOv3 |
+| `qc/confirm.py` | Prova sui prodotti nuovi (VIADUCT) |
+| `qc/memory_test.py`, `qc/memory_all.py` | Esperimenti: strati e punteggi della memoria |
 | `qc/resolution.py` | Esperimento: risoluzioni diverse |
 | `qc/finetune.py` | Esperimento: riaddestrare gli ultimi strati di DINOv3 |
 | `qc/inspect.py` | Crea il modello finale e ispeziona foto |
@@ -191,5 +227,6 @@ curl -L https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 ## Licenze e crediti
 
 - **Foto:** dataset [VisA](https://github.com/amazon-science/spot-diff) di Amazon, CC BY 4.0. Le immagini in `docs/` ne derivano, con maschere ed evidenziazioni aggiunte. Zou et al., *SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation*, ECCV 2022.
+- **VIADUCT:** Fraunhofer, CC BY 4.0. Usato solo per le misure; le foto non sono in questo repo.
 - **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature, perciò è accompagnata da una [copia della licenza](base/LICENSE-DINOv3.md).
 - **DINOv2:** Apache 2.0.

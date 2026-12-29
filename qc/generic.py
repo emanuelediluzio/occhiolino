@@ -162,6 +162,7 @@ def test_product(model, cat, base):
         v = [f[:k] for f in variants]
         heads[n] = refine_head(train_head(v[0], masks[:k], grid), v, masks[:k], y[:k], grid)
     del variants
+    last = bank.last_layer()
     S, Y = {}, {}
     for part in ("val", "test"):
         Y[part], cols = np.array([m is not None for _, m in split[part]]), []
@@ -169,13 +170,16 @@ def test_product(model, cat, base):
             f = load_features(model, split[part][i:i + 70], grid)[0]
             res, nov = residuals(bank, f)
             cols.append(np.stack([bank.score(nov).cpu().numpy(), head_score(base, res, grid),
-                                  head_score(heads[5], f, grid), head_score(heads[20], f, grid)]))
+                                  head_score(heads[5], f, grid), head_score(heads[20], f, grid),
+                                  last.score(last.maps(f)).cpu().numpy()]))
         S[part] = np.concatenate(cols, 1)
     stats = [(c.mean(), c.std()) for c in S["val"][:, ~Y["val"]]]
     rows = []
     for name, use in {"0 difettosi, memoria": [0], "0 difettosi, memoria+base": [0, 1],
                       "5 difettosi, senza base": [0, 2], "5 difettosi, con base": [0, 1, 2],
-                      "20 difettosi, senza base": [0, 3], "20 difettosi, con base": [0, 1, 3]}.items():
+                      "20 difettosi, senza base": [0, 3], "20 difettosi, con base": [0, 1, 3],
+                      "0 difettosi, finale": [0, 1, 4], "5 difettosi, finale": [0, 2, 4],
+                      "20 difettosi, finale": [0, 3, 4]}.items():
         z = {p: zsum(S[p][use], [stats[u] for u in use]) for p in S}
         rows.append({"category": cat, "method": name, **report(z["val"], Y["val"], z["test"], Y["test"])})
     return rows
@@ -207,7 +211,7 @@ def main():
     for m in dict.fromkeys(r["method"] for r in rows):
         v = [r for r in rows if r["method"] == m]
         print(f"{m:27s}" + " ".join(f"{k} {100 * np.mean([r[k] for r in v]):5.1f}" for k in ("auroc", "missed", "false_reject")))
-    if len(rows) == 6 * len(ALL):
+    if len(rows) == 9 * len(ALL):
         (ROOT / "results/generica_test.json").write_text(json.dumps(rows, indent=1))
 
 

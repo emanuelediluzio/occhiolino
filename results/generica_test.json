@@ -42,6 +42,27 @@
   "false_reject": 0.06666666666666667
  },
  {
+  "category": "pcb1",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9905555555555555,
+  "missed": 0.016666666666666666,
+  "false_reject": 0.12
+ },
+ {
+  "category": "pcb1",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9903333333333333,
+  "missed": 0.03333333333333333,
+  "false_reject": 0.1
+ },
+ {
+  "category": "pcb1",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9864444444444443,
+  "missed": 0.03333333333333333,
+  "false_reject": 0.08
+ },
+ {
   "category": "pcb2",
   "method": "0 difettosi, memoria",
   "auroc": 0.9381111111111111,
@@ -81,6 +102,27 @@
   "method": "20 difettosi, con base",
   "auroc": 0.9663333333333333,
   "missed": 0.18333333333333332,
+  "false_reject": 0.03333333333333333
+ },
+ {
+  "category": "pcb2",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9271111111111111,
+  "missed": 0.3333333333333333,
+  "false_reject": 0.03333333333333333
+ },
+ {
+  "category": "pcb2",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9762222222222221,
+  "missed": 0.2,
+  "false_reject": 0.03333333333333333
+ },
+ {
+  "category": "pcb2",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9772222222222222,
+  "missed": 0.15,
   "false_reject": 0.03333333333333333
  },
  {
@@ -126,6 +168,27 @@
   "false_reject": 0.09333333333333334
  },
  {
+  "category": "pcb3",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9694444444444444,
+  "missed": 0.15,
+  "false_reject": 0.06
+ },
+ {
+  "category": "pcb3",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9913333333333333,
+  "missed": 0.08333333333333333,
+  "false_reject": 0.013333333333333334
+ },
+ {
+  "category": "pcb3",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9898888888888888,
+  "missed": 0.06666666666666667,
+  "false_reject": 0.03333333333333333
+ },
+ {
   "category": "pcb4",
   "method": "0 difettosi, memoria",
   "auroc": 0.9917777777777778,
@@ -166,6 +229,27 @@
   "auroc": 0.998,
   "missed": 0.0,
   "false_reject": 0.07333333333333333
+ },
+ {
+  "category": "pcb4",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9986666666666667,
+  "missed": 0.0,
+  "false_reject": 0.08
+ },
+ {
+  "category": "pcb4",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9994444444444444,
+  "missed": 0.0,
+  "false_reject": 0.04666666666666667
+ },
+ {
+  "category": "pcb4",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9985555555555555,
+  "missed": 0.0,
+  "false_reject": 0.02666666666666667
  },
  {
   "category": "capsules",
@@ -210,6 +294,27 @@
   "false_reject": 0.12666666666666668
  },
  {
+  "category": "capsules",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9386666666666668,
+  "missed": 0.36666666666666664,
+  "false_reject": 0.06
+ },
+ {
+  "category": "capsules",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9476666666666667,
+  "missed": 0.25,
+  "false_reject": 0.06666666666666667
+ },
+ {
+  "category": "capsules",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9725555555555555,
+  "missed": 0.1,
+  "false_reject": 0.11333333333333333
+ },
+ {
   "category": "cashew",
   "method": "0 difettosi, memoria",
   "auroc": 0.9714444444444443,
@@ -250,6 +355,27 @@
   "auroc": 0.9773333333333333,
   "missed": 0.08333333333333333,
   "false_reject": 0.08666666666666667
+ },
+ {
+  "category": "cashew",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9673333333333334,
+  "missed": 0.1,
+  "false_reject": 0.12666666666666668
+ },
+ {
+  "category": "cashew",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9688888888888889,
+  "missed": 0.13333333333333333,
+  "false_reject": 0.06666666666666667
+ },
+ {
+  "category": "cashew",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9736666666666666,
+  "missed": 0.1,
+  "false_reject": 0.06666666666666667
  },
  {
   "category": "candle",
@@ -294,6 +420,27 @@
   "false_reject": 0.08
  },
  {
+  "category": "candle",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9550000000000001,
+  "missed": 0.18333333333333332,
+  "false_reject": 0.06
+ },
+ {
+  "category": "candle",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9591111111111111,
+  "missed": 0.05,
+  "false_reject": 0.24666666666666667
+ },
+ {
+  "category": "candle",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9583333333333334,
+  "missed": 0.1,
+  "false_reject": 0.12666666666666668
+ },
+ {
   "category": "macaroni1",
   "method": "0 difettosi, memoria",
   "auroc": 0.8912222222222222,
@@ -336,6 +483,27 @@
   "false_reject": 0.02
  },
  {
+  "category": "macaroni1",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9143333333333333,
+  "missed": 0.7166666666666667,
+  "false_reject": 0.06
+ },
+ {
+  "category": "macaroni1",
+  "method": "5 difettosi, finale",
+  "auroc": 0.95,
+  "missed": 0.5,
+  "false_reject": 0.02666666666666667
+ },
+ {
+  "category": "macaroni1",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9673333333333334,
+  "missed": 0.3,
+  "false_reject": 0.04666666666666667
+ },
+ {
   "category": "macaroni2",
   "method": "0 difettosi, memoria",
   "auroc": 0.6228888888888889,
@@ -374,6 +542,27 @@
   "category": "macaroni2",
   "method": "20 difettosi, con base",
   "auroc": 0.9052222222222223,
+  "missed": 0.31666666666666665,
+  "false_reject": 0.1
+ },
+ {
+  "category": "macaroni2",
+  "method": "0 difettosi, finale",
+  "auroc": 0.6755555555555556,
+  "missed": 0.7666666666666667,
+  "false_reject": 0.08666666666666667
+ },
+ {
+  "category": "macaroni2",
+  "method": "5 difettosi, finale",
+  "auroc": 0.7696666666666666,
+  "missed": 0.6166666666666667,
+  "false_reject": 0.05333333333333334
+ },
+ {
+  "category": "macaroni2",
+  "method": "20 difettosi, finale",
+  "auroc": 0.886888888888889,
   "missed": 0.31666666666666665,
   "false_reject": 0.1
  },
@@ -420,6 +609,27 @@
   "false_reject": 0.08
  },
  {
+  "category": "chewinggum",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9812222222222222,
+  "missed": 0.06666666666666667,
+  "false_reject": 0.05333333333333334
+ },
+ {
+  "category": "chewinggum",
+  "method": "5 difettosi, finale",
+  "auroc": 0.987,
+  "missed": 0.05,
+  "false_reject": 0.04
+ },
+ {
+  "category": "chewinggum",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9902222222222222,
+  "missed": 0.05,
+  "false_reject": 0.06666666666666667
+ },
+ {
   "category": "fryum",
   "method": "0 difettosi, memoria",
   "auroc": 0.9825555555555555,
@@ -462,6 +672,27 @@
   "false_reject": 0.06
  },
  {
+  "category": "fryum",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9787777777777777,
+  "missed": 0.1,
+  "false_reject": 0.08
+ },
+ {
+  "category": "fryum",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9691111111111111,
+  "missed": 0.1,
+  "false_reject": 0.10666666666666667
+ },
+ {
+  "category": "fryum",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9827777777777778,
+  "missed": 0.03333333333333333,
+  "false_reject": 0.1
+ },
+ {
   "category": "pipe_fryum",
   "method": "0 difettosi, memoria",
   "auroc": 0.9913333333333333,
@@ -501,6 +732,27 @@
   "method": "20 difettosi, con base",
   "auroc": 0.995,
   "missed": 0.016666666666666666,
+  "false_reject": 0.03333333333333333
+ },
+ {
+  "category": "pipe_fryum",
+  "method": "0 difettosi, finale",
+  "auroc": 0.9957777777777778,
+  "missed": 0.016666666666666666,
+  "false_reject": 0.05333333333333334
+ },
+ {
+  "category": "pipe_fryum",
+  "method": "5 difettosi, finale",
+  "auroc": 0.9977777777777778,
+  "missed": 0.03333333333333333,
+  "false_reject": 0.03333333333333333
+ },
+ {
+  "category": "pipe_fryum",
+  "method": "20 difettosi, finale",
+  "auroc": 0.9976666666666666,
+  "missed": 0.03333333333333333,
   "false_reject": 0.03333333333333333
  }
 ]

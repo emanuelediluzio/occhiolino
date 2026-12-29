@@ -76,14 +76,15 @@ def fit(product, name=DEFAULT_MODEL, out=None, log=print):
         if not zoom:  # la base generica e' stata provata solo su foto intere
             head, generic = load_base(), True
     log("Scelgo la soglia")
-    s = np.concatenate([np.array([scores(bank, head, generic, f[None], grid)[0] for f in
+    last = None if zoom else bank.last_layer()  # sui pezzi ingranditi l'ultimo strato peggiora
+    s = np.concatenate([np.array([scores(bank, last, head, generic, f[None], grid)[0] for f in
                                   load_features(model, cal_items[i:i + 100], grid)[0]]) for i in range(0, len(cal_items), 100)])
     stats = [(float(c.mean()), float(max(c.std(), 1e-6))) for c in s.T]
     total = photo_scores(zsum(s.T, stats), owner, len(cal), zoom[1] if zoom else 1)
     thr = float(np.quantile(total[np.isfinite(total)], 0.95, method="higher"))
     out = Path(out or ROOT / f"models/{Path(product).resolve().name if Path(product).is_dir() else product}.pt")
     tmp = out.with_suffix(".tmp")
-    torch.save({"model": name, "grid": grid, "bank": bank.bank.half().cpu(), "generic": bool(generic), "zoom": zoom,
+    torch.save({"model": name, "grid": grid, "bank": bank.bank.half().cpu(), "generic": bool(generic), "zoom": zoom, "last": last is not None,
                 "head": head.cpu().state_dict() if head else None, "stats": stats, "threshold": thr}, tmp)
     tmp.replace(out)
     how = f"testa addestrata su {n_bad} difettosi" if n_bad >= MIN_BAD else \
@@ -92,13 +93,14 @@ def fit(product, name=DEFAULT_MODEL, out=None, log=print):
 
 
 @torch.inference_mode()
-def scores(bank, head, generic, f, grid):
-    """Punteggi (memoria, eventuale testa) e mappe (novita', difetto) di una foto o di un pezzo."""
+def scores(bank, last, head, generic, f, grid):
+    """Punteggi (memoria, eventuale ultimo strato, eventuale testa) e mappe (novita', difetto) di una foto o di un pezzo."""
+    extra = [float(last.score(last.maps(f)))] if last else []
     if generic:
         f, nov = residuals(bank, f)
     else:
         nov = bank.maps(f)
-    s = [float(bank.score(nov))]
+    s = [float(bank.score(nov))] + extra
     if head is None:
         return s, nov.unflatten(1, grid), None
     m = head(f, grid)
@@ -114,6 +116,7 @@ class Inspector:
         self.patch = self.backbone.config.patch_size
         self.bank = MemoryBank.__new__(MemoryBank)
         self.bank.bank = c["bank"].float().to(self.dev)
+        self.last = self.bank.last_layer() if c.get("last") else None  # i modelli vecchi non lo usano
         self.generic, self.zoom, self.head = c.get("generic", False), c.get("zoom"), None
         if c["head"]:
             self.head = (base_head() if self.generic else DefectHead()).to(self.dev).eval()
@@ -128,7 +131,7 @@ class Inspector:
         heat, best, note = np.zeros((round(h * k), round(w * k)), np.float32), -np.inf, ""
         for box in boxes:
             x = torch.from_numpy(load_image(path, self.grid, self.patch, box))[None].to(self.dev)
-            s, nov, m = scores(self.bank, self.head, self.generic, extract(self.backbone, x), self.grid)
+            s, nov, m = scores(self.bank, self.last, self.head, self.generic, extract(self.backbone, x), self.grid)
             best = max(best, zsum(s, self.stats))
             mean, std = self.stats[0]
             m = ((nov[0] - mean) / (8 * std)).clamp(0, 1) if m is None else m[0].sigmoid()
