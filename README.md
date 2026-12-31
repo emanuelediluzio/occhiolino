@@ -26,6 +26,16 @@ Dopo l'[installazione](#installazione) si apre l'app, che gira nel browser ma re
 
 *L'app su uno schermo largo come quello di un iPhone, simulato nel browser. L'app risponde solo dal computer su cui gira: dal telefono vero non è raggiungibile.*
 
+![Scheda Controlla, verdetto OK e verdetto NOK in Safari su un iPhone 15 Pro simulato](docs/verdetto-iphone.jpg)
+
+*La scheda "Controlla" in Safari, nel simulatore iOS di Xcode (iPhone 15 Pro, iOS 26.5). Due foto mai viste dal modello: una buona e una difettosa.*
+
+Il test automatico è in `ios/`: apre l'app in Safari, sceglie le due foto dalla libreria e controlla che i verdetti siano giusti e visibili senza scorrere. Servono Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen), l'app accesa con il prodotto di prova "Snack fritti" e le due foto aggiunte al simulatore con `xcrun simctl addmedia`, prima la buona e poi la difettosa:
+
+```bash
+cd ios && xcodegen && xcodebuild test -scheme UITests -destination "platform=iOS Simulator,name=NOME_DEL_SIMULATORE"
+```
+
 Accetta anche le foto HEIC dell'iPhone. Foto e modelli restano in `prodotti/`, che non finisce nel repo.
 
 ### Da terminale

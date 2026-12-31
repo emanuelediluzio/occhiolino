@@ -8,3 +8,6 @@ results/esempi.jpg
 .DS_Store
 prodotti/
 paper/main.blg
+ios/*.xcodeproj
+external/
+logs/
