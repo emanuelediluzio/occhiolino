@@ -321,6 +321,7 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 
 ## Licenze e crediti
 
+- **Codice:** [MIT](LICENSE), © Emanuele Di Luzio. Non copre i pesi in `base/` né le immagini derivate dai dataset, che seguono le licenze qui sotto.
 - **Foto:** dataset [VisA](https://github.com/amazon-science/spot-diff) di Amazon, CC BY 4.0. Le immagini in `docs/` ne derivano, con maschere ed evidenziazioni aggiunte. Zou et al., *SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation*, ECCV 2022.
 - **VIADUCT:** Fraunhofer, CC BY 4.0. Usato solo per le misure; le foto non sono in questo repo.
 - **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature e `base/lora.pt` ne modifica gli ultimi strati, perciò sono accompagnati da una [copia della licenza](base/LICENSE-DINOv3.md).
