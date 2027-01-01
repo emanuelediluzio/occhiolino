@@ -96,8 +96,10 @@ def rotations(im):
 
 
 @torch.inference_mode()
-def nearest(q, bank, chunk=65536):
+def nearest(q, bank, chunk=65536, rows=8192):
     """q (n, d), bank (m, d) normalizzati: distanza coseno dal piu' vicino, in piena precisione."""
+    if len(q) > rows:
+        return torch.cat([nearest(x, bank, chunk) for x in q.split(rows)])
     q, best = q.float(), torch.full((len(q),), -1.0, device=q.device)
     for i in range(0, len(bank), chunk):
         best = torch.maximum(best, (q @ bank[i:i + chunk].float().T).amax(1))
