@@ -149,6 +149,100 @@ ax.set_ylim(50, 101)
 fig.tight_layout()
 fig.savefig(OUT / "lora.pdf")
 
+# --- few-shot comparison: equal pieces as references for each other, VisA (development) and MVTec AD 2 (confirmation)
+SYS = ("LoupeAD", "pieces, references only", "pieces with peers", "final")
+fs = {d: load(f"sota_{d}") for d in ("visa", "ad2")}
+cell = lambda d, c, k, m, q=0: np.array([fs[d][c][f"{k},{s}"][m][q] for s in range(3)])      # one value per draw
+active = {d: [c for c, o in fs[d].items() if any(v["active"] for e, v in o.items() if e.startswith("4,"))] for d in fs}
+over = lambda d, cs, k, m, q=0: np.mean([cell(d, c, k, m, q) for c in cs], 0)                # mean over products, per draw
+pm = lambda v: f"{v.mean():.1f}\\,$\\pm$\\,{v.std(ddof=1):.1f}"
+tex = lambda c: c.replace("_", "\\_")
+rows = []
+for d, title in (("visa", "VisA (development)"), ("ad2", "MVTec AD 2 (confirmation)")):
+    rows.append(("\\midrule " if rows else "") + f"\\multicolumn{{9}}{{l}}{{\\emph{{{title}}}}}\\\\")
+    for cs, name in [([c], tex(c)) for c in active[d]] + [(active[d], "Mean, rule active"), (list(fs[d]), f"Mean, all {len(fs[d])}")]:
+        v = [over(d, cs, 4, m).mean() for m in SYS] + [over(d, cs, 4, m, q).mean() for q in (2, 3) for m in ("LoupeAD", "final")]
+        if len(cs) == len(fs[d]):
+            v[1:3] = [None, None]
+        rows.append(name + " & " + " & ".join("--" if x is None else f"{x:.1f}" for x in v) + " \\\\")
+write("peers.tex", rows)
+write("sota.tex", [f"{n} & " + " & ".join(pm(over("visa", fs["visa"], k, m)) for k in (1, 2, 4)) + " \\\\" for n, m in (("LoupeAD, our run", "LoupeAD"), ("\\textbf{Peers + LoupeAD}", "final"))])
+gain = {d: over(d, active[d], 4, "final") - over(d, active[d], 4, "LoupeAD") for d in fs}
+write("sota_macros.tex", [f"\\newcommand{{\\{n}}}{{{v}}}" for n, v in (
+    ("visaOurs", f"{over('visa', fs['visa'], 4, 'final').mean():.1f}"), ("visaLoupe", f"{over('visa', fs['visa'], 4, 'LoupeAD').mean():.1f}"),
+    *((f"{d.replace('2', 'two')}{a}", f"{over(d, active[d], 4, m).mean():.1f}") for d in fs for a, m in zip(("ActLoupe", "ActRefs", "ActPeers", "ActFinal"), SYS)),
+    ("adtwoOurs", f"{over('ad2', fs['ad2'], 4, 'final').mean():.1f}"), ("adtwoLoupe", f"{over('ad2', fs['ad2'], 4, 'LoupeAD').mean():.1f}"))])
+print("rule active:", active, "gain over LoupeAD:", {d: (g.mean().round(2), g.std(ddof=1).round(2)) for d, g in gain.items()})
+print((OUT / "peers.tex").read_text(), (OUT / "sota.tex").read_text(), (OUT / "sota_macros.tex").read_text())
+
+# published VisA results, copied from the papers named in results/published_visa.json
+pub = {k: v for k, v in load("published_visa").items() if k[0] != "_"}
+write("published.tex", [f"{n}~\\citep{{{v['cite']}}} & " + " & ".join(f"{a:.1f}\\,$\\pm$\\,{b:.1f}" for a, b in zip(v["auroc"], v["sd"])) + " \\\\" for n, v in pub.items()])
+BLUE, ORANGE, GREY = "#257de0", "#f47230", "#8a8a8a"
+fig, ax = plt.subplots(figsize=(3.3, 2.7))
+ours, lo = ([over("visa", fs["visa"], k, m).mean() for k in (1, 2, 4)] for m in ("final", "LoupeAD"))
+for n, v in pub.items():
+    ax.plot([0, 1, 2], v["auroc"], "-o", ms=3, lw=1, color=GREY, alpha=0.75)
+ax.plot([0, 1, 2], lo, "-o", ms=5, lw=1.8, color=ORANGE, mec="white")
+ax.plot([0, 1, 2], ours, "-o", ms=5, lw=2, color=BLUE, mec="white", zorder=5)
+ends = sorted([(v["auroc"][2], n, "#555") for n, v in pub.items()] + [(lo[2], "LoupeAD, our run", "#111"), (ours[2], "Peers + LoupeAD", "#111")])
+at = -1e9
+for y, n, c in ends:                                                     # labels at the right end, at least 0.62 points apart
+    at = max(y, at + 0.62)
+    ax.annotate(n, (2, y), (2.16, at), fontsize=7, color=c, va="center", weight="bold" if n.startswith("Peers") else "normal", arrowprops=dict(arrowstyle="-", lw=0.4, color="#bbb"))
+ax.set_xticks([0, 1, 2], ["1", "2", "4"])
+ax.set(xlim=(-0.1, 3.35), xlabel="Good reference photos", ylabel="Image AUROC on VisA (%)")
+ax.xaxis.set_label_coords(0.3, -0.13)
+ax.spines["bottom"].set_bounds(0, 2)
+ax.grid(axis="y", lw=0.4, color="#e5e5e5")
+fig.tight_layout()
+fig.savefig(OUT / "sota.pdf")
+
+# gain per product where the rule is active
+n = [len(active[d]) for d in fs]
+fig, ax = plt.subplots(2, 1, figsize=(3.3, 0.9 + 0.27 * sum(n)), sharex=True, gridspec_kw={"height_ratios": n})
+for a, d, t in zip(ax, fs, ("VisA (development)", "MVTec AD 2 (confirmation)")):
+    cs = sorted(active[d], key=lambda c: cell(d, c, 4, "final").mean())
+    for i, c in enumerate(cs):
+        x, y = cell(d, c, 4, "LoupeAD"), cell(d, c, 4, "final")
+        a.plot([x.mean(), y.mean()], [i, i], "-", lw=1.5, color="#c9c9c9", zorder=1)
+        for v, col in ((x, ORANGE), (y, BLUE)):
+            a.plot(v, [i] * 3, "|", ms=5, mew=0.8, color=col, alpha=0.7)
+            a.plot(v.mean(), i, "o", ms=6, color=col, mec="white", zorder=3)
+    a.set_yticks(range(len(cs)), cs)
+    a.set_ylim(-0.6, len(cs) - 0.4)
+    a.set_title(t, fontsize=8.5, loc="left")
+    a.grid(axis="x", lw=0.4, color="#e5e5e5")
+ax[1].set_xlabel("Image AUROC (%), 4 good photos")
+fig.legend([plt.Line2D([], [], marker="o", ls="", color=c, mec="white") for c in (ORANGE, BLUE)], ["LoupeAD", "Peers + LoupeAD"], loc="upper center", ncol=2, frameon=False, fontsize=8)
+fig.tight_layout(rect=(0, 0, 1, 0.94))
+fig.savefig(OUT / "gain.pdf")
+
+# method illustration: one photo, distance to the references alone and with the peers
+z = np.load(ROOT / "results/figure_peers.npz")
+pid = next(k for k in z.files if k.endswith("_refs"))[:-5]
+maps = [z[pid + "_refs"], np.minimum(z[pid + "_refs"], z[pid + "_peers"])]
+score = lambda m: np.sort(m.reshape(len(m), -1), 1)[:, -max(1, round(0.01 * m[0].size)):].mean(1)
+fig, ax = plt.subplots(3, 4, figsize=(3.3, 2.95))
+for j in range(4):
+    ax[0, j].imshow(z[pid + "_crops"][j])
+    for r, (m, t) in enumerate(zip(maps, z["thresholds"]), 1):
+        im = ax[r, j].imshow(m[j], vmin=0, vmax=0.3, cmap="Blues")
+        s = score(m)
+        ax[r, j].set_xlabel(f"{s[j] / t:.2f}", fontsize=7.5, labelpad=2, weight="bold" if j == s.argmax() else "normal")
+for a in ax.ravel():
+    a.set(xticks=[], yticks=[])
+    for q in a.spines.values():
+        q.set(visible=True, lw=0.4, color="#bbb")
+for a, t in zip(ax[:, 0], ("Pieces", "References", "References\n+ peers")):
+    a.set_ylabel(t, fontsize=7.5)
+fig.subplots_adjust(0.11, 0.06, 0.86, 0.99, 0.05, 0.16)
+cb = fig.colorbar(im, cax=fig.add_axes([0.88, 0.06, 0.02, 0.6]), ticks=[0, 0.1, 0.2, 0.3])
+cb.ax.tick_params(labelsize=6.5)
+cb.outline.set_linewidth(0.4)
+fig.savefig(OUT / "peers.pdf", dpi=250)
+print("illustration:", [(score(m) / t).round(2).tolist() for m, t in zip(maps, z["thresholds"])])
+
 # --- figure: qualitative examples, cropped from the README sheets (labels removed)
 S, M = Image.open(ROOT / "docs/esempi.jpg"), Image.open(ROOT / "docs/maccheroni.jpg")
 cells = [S.crop((x, y, x + w, y + h)) for x, y, w, h in ((844, 24, 396, 302), (1264, 24, 396, 302), (4, 684, 327, 302), (424, 684, 327, 302), (4, 1014, 412, 274), (424, 1014, 412, 274))]

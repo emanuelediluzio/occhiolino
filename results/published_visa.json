@@ -1,0 +1,68 @@
+{
+ "_source": "Image AUROC on VisA, 1/2/4 good photos, as published: VerdictAD Table 1 (also AnomalyDINO, SubspaceAD), arXiv 2611.02654v2; LoupeAD arXiv 2612.35470; LocalSubspaceAD Table 1 arXiv 2611.32424",
+ "AnomalyDINO": {
+  "cite": "anomalydino",
+  "auroc": [
+   87.4,
+   89.7,
+   92.6
+  ],
+  "sd": [
+   0.5,
+   0.5,
+   0.1
+  ]
+ },
+ "SubspaceAD": {
+  "cite": "subspacead",
+  "auroc": [
+   93.4,
+   93.7,
+   94.7
+  ],
+  "sd": [
+   0.7,
+   0.5,
+   0.2
+  ]
+ },
+ "LocalSubspaceAD": {
+  "cite": "localsubspace",
+  "auroc": [
+   94.0,
+   95.2,
+   96.21
+  ],
+  "sd": [
+   0.74,
+   0.53,
+   0.39
+  ]
+ },
+ "LoupeAD": {
+  "cite": "loupead",
+  "auroc": [
+   94.6,
+   95.42,
+   96.64
+  ],
+  "sd": [
+   0.53,
+   0.25,
+   0.25
+  ]
+ },
+ "VerdictAD": {
+  "cite": "verdictad",
+  "auroc": [
+   95.7,
+   96.5,
+   96.9
+  ],
+  "sd": [
+   0.4,
+   0.3,
+   0.1
+  ]
+ }
+}

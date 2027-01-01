@@ -1,0 +1,50 @@
+\section{Equal pieces as references for each other}\label{sec:peers}
+The system above assumes a few dozen good photos. This section asks what can be done with one to four, the setting of most few-shot papers, and compares directly with a published system. It is a separate experiment: it uses a larger backbone and a GPU, and is not part of the deployed application.
+
+\paragraph{Idea.} A photo of several equal pieces contains its own references. If one piece is chipped, the pieces next to it show what a good one looks like, under the same light, with the same camera and from the same batch, which no stored photo can guarantee. We call them \emph{peers}.
+
+\paragraph{Score.} Each piece is analysed in its own view of $512\times512$ pixels with the frozen DINOv3 ViT-B/16, using block 9 only. Let $\mathcal{R}$ be the patches of the reference photos and $\mathcal{P}_i$ those of the other pieces in the same photo as piece $i$, both in eight rotations. With $d(f,\mathcal{S})$ the cosine distance from $f$ to its nearest neighbour in $\mathcal{S}$, a patch $p$ of piece $i$ scores
+\begin{equation}
+a_p=\min\bigl(d(f_p,\mathcal{R}),\,d(f_p,\mathcal{P}_i)\bigr).\label{eq:peer}
+\end{equation}
+A patch is suspicious only if neither the references nor the peers contain anything like it. The piece takes the mean of its top 1\% patches, and the photo takes the score $s_{\mathrm{peer}}$ of its worst piece.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{generated/peers}
+\caption{A VisA photo of four pieces; the second is chipped. Below: cosine distance of each patch from four reference photos, and from the references or the other pieces, whichever is nearer. Under each map, the piece score divided by the threshold of that variant: above 1 the photo is rejected. Chosen to illustrate the method, not as evidence. Photo: VisA~\citep{visa}, CC BY 4.0.}\label{fig:peers}
+\end{figure}
+
+\paragraph{Finding the pieces.} When all photos hold the same number of separate pieces, each is cropped as in Section~\ref{sec:method}. When pieces touch or vary in number, we measure the side of the isolated pieces in the reference photos and cover each photo with overlapping square windows 1.16 times that side; the peers of a window are the windows that do not overlap it. The rule activates only if the references show at least two isolated pieces of similar size per photo on average. It never looks at test photos or labels.
+
+\paragraph{Combination.} Peers see small pieces in detail but ignore everything else. We therefore combine them with LoupeAD~\citep{loupead}, which scores the whole photo: $s=\sqrt{s_{\mathrm{peer}}\,s_{\mathrm{Loupe}}}$ where the rule activates, and $s=s_{\mathrm{Loupe}}$ elsewhere. Where it does not activate the two systems are identical by construction.
+
+\paragraph{Protocol.} On VisA we use the official one-class test split (2{,}162 photos, 12 products) and the reference draws published with LoupeAD: $K\in\{1,2,4\}$ good photos, three draws. LoupeAD is run by us with the authors' released detector on the same photos. Missed and rejected use the 95th percentile of 20 further good photos as threshold. The block, the use of the minimum, the share of patches and the combination were chosen on one half of the test photos of the three VisA products with a constant number of pieces. VisA is thus development data for our method, as its authors state it is for LoupeAD.
+
+For confirmation we use MVTec AD 2~\citep{mvtecad2}, whose test photos we had not used before; we had looked only at 18 good training photos, to see whether the rule activates. Method, products, draws and success criterion were written down and committed before the run: on the products where the rule activates, a mean AUROC above LoupeAD at $K=4$, with no product losing more than two points. We ran it once, on the public test photos of all eight products.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Image AUROC on VisA with $K$ good photos: mean and standard deviation over draws. Top: as published, each with its own draws and backbone. Bottom: our runs, on identical photos.}\label{tab:sota}
+\begin{tabular}{lrrr}\toprule
+& $K{=}1$ & $K{=}2$ & $K{=}4$\\ \midrule
+\tabinput{generated/published.tex}
+\midrule
+\tabinput{generated/sota.tex}
+\bottomrule\end{tabular}\end{table}
+
+\begin{table*}[t]\centering\small
+\caption{Products on which the rule activates, $K=4$, mean of three draws. LoupeAD and our method see the same photos. ``References'' is the piece score without peers.}\label{tab:peers}
+\begin{tabular}{lrrrrrrrr}\toprule
+& \multicolumn{4}{c}{Image AUROC} & \multicolumn{2}{c}{Missed} & \multicolumn{2}{c}{Rejected}\\ \cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Product & LoupeAD & References & + peers & + LoupeAD & LoupeAD & Ours & LoupeAD & Ours\\ \midrule
+\tabinput{generated/peers.tex}
+\bottomrule\end{tabular}\end{table*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{generated/sota}
+\caption{VisA against the number of good photos. Grey: published values. VisA is development data for our method.}\label{fig:sota}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{generated/gain}
+\caption{Where the rule activates: LoupeAD against our method on the same photos. Dots are means, ticks the three draws.}\label{fig:gain}
+\end{figure}

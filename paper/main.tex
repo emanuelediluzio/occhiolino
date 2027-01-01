@@ -8,11 +8,12 @@
 \setlength{\tabcolsep}{4pt}
 \input{generated/card}
 \input{generated/lora}
+\input{generated/sota_macros}
 \newcommand{\sys}{Occhiolino}
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 \title{\Large\bfseries \sys: Few-Shot Visual Inspection on an Ordinary Computer,\\and How Far It Transfers to New Products}
-\author{Emanuele Di Luzio}
-\date{December 2026}
+\author{Emanuele Di Luzio\\{\normalsize Independent Researcher}}
+\date{January 2027}
 \begin{document}
 \maketitle
 
@@ -33,7 +34,8 @@ This paper describes \sys, an inspection system built for that user, and measure
 We do not claim state-of-the-art accuracy: we did not run other systems under our protocol, and we say so wherever a comparison might be read into the numbers.
 
 \section{Related work}
-\paragraph{Memories of good patches.} PatchCore~\citep{patchcore} stores patch features of good images and scores a test patch by its distance to the nearest stored one. AnomalyDINO~\citep{anomalydino} applies the idea to DINOv2~\citep{dinov2} features in the few-shot setting. LocalSubspaceAD~\citep{localsubspace} replaces the memory with a mixture of local principal subspaces. Chen and Yu~\citep{budgeted} re-examine only suspicious images at higher resolution.
+\paragraph{Memories of good patches.} PatchCore~\citep{patchcore} stores patch features of good images and scores a test patch by its distance to the nearest stored one. AnomalyDINO~\citep{anomalydino} applies the idea to DINOv2~\citep{dinov2} features in the few-shot setting. LocalSubspaceAD~\citep{localsubspace} replaces the memory with a mixture of local principal subspaces. Chen and Yu~\citep{budgeted} re-examine only suspicious images at higher resolution. With very few photos, LoupeAD~\citep{loupead} compares matched windows and looks again at the most suspicious one; SubspaceAD~\citep{subspacead}, GATE-AD~\citep{gatead}, MVCE~\citep{mvce} and VisionAD~\citep{visionad} are other recent few-shot methods. VerdictAD~\citep{verdictad} refines a detector with a large vision-language model and has the highest 4-shot image AUROC on VisA we found.
+\paragraph{References inside the test photo.} INP-Former~\citep{inpformer} extracts normal prototypes from the test image itself, and SNARM~\citep{snarm} refines its residuals with patches of the same image. MuSc~\citep{musc} lets unlabelled test images score one another. Section~\ref{sec:peers} applies the same principle to a narrower and common case: several equal pieces in one photo, each a reference for the others, next to a few good photos.
 \paragraph{Learning normality.} Dinomaly~\citep{dinomaly,dinomaly2} trains a decoder to reconstruct features of good images. FoundAD~\citep{foundad} learns a projection onto the manifold of natural images using synthetic anomalies, and reports its best results with DINOv3.
 \paragraph{Transfer across products.} InCTRL~\citep{inctrl} and ResAD++~\citep{resadpp} train once on an auxiliary dataset, on residuals between a query and a few normal references, and then face new classes without retraining. Our generic head and our fine-tuning experiment follow this line.
 \paragraph{Using a few real defects.} DRA~\citep{dra} learns from a few labelled anomalies while trying to remain sensitive to unseen ones; SuperSimpleNet~\citep{supersimplenet} covers all supervision regimes; IDEAL~\citep{ideal} uses normal and anomalous references together. AnomSwap~\citep{anomswap} finds that synthetic anomalies often replace real ones for image-level decisions, but not always for localisation.
@@ -137,6 +139,8 @@ For rejected good parts the estimate is \emph{uninformative}: it is always \card
 \caption{Report-card estimate against held-out test, one point per product. Left: missed defects, with 90\% intervals. Right: rejected good parts, where the estimate carries no information.}\label{fig:card}
 \end{figure}
 
+\input{peers_section}
+
 \input{lora_section}
 
 \section{What did not help}\label{sec:negative}
@@ -151,12 +155,12 @@ All of these were evaluated on development photos unless noted.
 \end{itemize}
 
 \section{Limitations}
-The numbers come from one split and, for most products, one training run, so differences of a few points are not meaningful. Test sets are small, especially on VIADUCT. We did not run competing systems under the same protocol. We tested 8 of 49 VIADUCT products. Both datasets were photographed in controlled conditions: we have no evidence from a production line, and changes in light, camera or batch are likely to increase rejections. With 50 good photos, a threshold aimed at 5\% can by chance reject 12\% of future good parts even if nothing changes. The system is a prototype and should not decide alone on safety-critical parts.
+The numbers come from one split and, for most products, one training run, so differences of a few points are not meaningful. Test sets are small, especially on VIADUCT. Apart from LoupeAD in Section~\ref{sec:peers}, we did not run competing systems under the same protocol. We tested 8 of 49 VIADUCT products. Both datasets were photographed in controlled conditions: we have no evidence from a production line, and changes in light, camera or batch are likely to increase rejections. With 50 good photos, a threshold aimed at 5\% can by chance reject 12\% of future good parts even if nothing changes. The system is a prototype and should not decide alone on safety-critical parts.
 
 \section{Conclusion}
 A frozen general-purpose backbone, a memory of good parts and a head of a few layers are enough for useful inspection of some products on an ordinary computer. They are not enough for all, and benchmark averages do not say which. The two things that helped most were simple: looking at small pieces up close, and a few photos of real defects. We suggest that few-shot inspection systems be judged on products outside their development data, at a threshold set without defects, and that they tell each user how they are likely to perform on that user's product.
 
-\paragraph{Reproducibility.} Every table and data figure is generated from stored result files by one script. VisA and VIADUCT are available under CC BY 4.0. This work uses DINOv3, distributed by Meta under its own licence.
+\paragraph{Reproducibility.} Every table and data figure is generated from stored result files by one script. VisA and VIADUCT are available under CC BY 4.0, MVTec AD 2 under CC BY-NC-SA 4.0 (non-commercial). This work uses DINOv3, distributed by Meta under its own licence.
 
 \small
 \bibliographystyle{plainnat}
