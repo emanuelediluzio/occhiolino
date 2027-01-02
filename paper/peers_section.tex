@@ -34,13 +34,14 @@ Our mean is above the highest 4-shot value we found in the literature, 96.9 for 
 \end{itemize}
 Had we stopped at VisA, we would have reported peers as a general improvement. As in Section~\ref{sec:lora}, a gain measured where a method was designed did not survive a new dataset.
 
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Image AUROC on VisA with $K$ good photos: mean and standard deviation over draws. Top: as published, each with its own draws and backbone. Bottom: our runs, on identical photos.}\label{tab:sota}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{Image AUROC on VisA with $K$ good photos: mean and standard deviation over draws. Top: as published, each with its own draws and backbone. Bottom: our runs, on identical photos. The last row adds Section~\ref{sec:position}. VisA is development data for our methods, and neither was confirmed on a new dataset.}\label{tab:sota}
 \begin{tabular}{lrrr}\toprule
 & $K{=}1$ & $K{=}2$ & $K{=}4$\\ \midrule
 \tabinput{generated/published.tex}
 \midrule
 \tabinput{generated/sota.tex}
+\tabinput{generated/sota_all.tex}
 \bottomrule\end{tabular}\end{table}
 
 \begin{table*}[t]\centering\small

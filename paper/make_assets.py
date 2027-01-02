@@ -198,25 +198,54 @@ ax.grid(axis="y", lw=0.4, color="#e5e5e5")
 fig.tight_layout()
 fig.savefig(OUT / "sota.pdf")
 
-# gain per product where the rule is active
-n = [len(active[d]) for d in fs]
-fig, ax = plt.subplots(2, 1, figsize=(3.3, 0.9 + 0.27 * sum(n)), sharex=True, gridspec_kw={"height_ratios": n})
-for a, d, t in zip(ax, fs, ("VisA (development)", "MVTec AD 2 (confirmation)")):
-    cs = sorted(active[d], key=lambda c: cell(d, c, 4, "final").mean())
-    for i, c in enumerate(cs):
-        x, y = cell(d, c, 4, "LoupeAD"), cell(d, c, 4, "final")
-        a.plot([x.mean(), y.mean()], [i, i], "-", lw=1.5, color="#c9c9c9", zorder=1)
-        for v, col in ((x, ORANGE), (y, BLUE)):
-            a.plot(v, [i] * 3, "|", ms=5, mew=0.8, color=col, alpha=0.7)
-            a.plot(v.mean(), i, "o", ms=6, color=col, mec="white", zorder=3)
-    a.set_yticks(range(len(cs)), cs)
-    a.set_ylim(-0.6, len(cs) - 0.4)
-    a.set_title(t, fontsize=8.5, loc="left")
-    a.grid(axis="x", lw=0.4, color="#e5e5e5")
-ax[1].set_xlabel("Image AUROC (%), 4 good photos")
-fig.legend([plt.Line2D([], [], marker="o", ls="", color=c, mec="white") for c in (ORANGE, BLUE)], ["LoupeAD", "Peers + LoupeAD"], loc="upper center", ncol=2, frameon=False, fontsize=8)
-fig.tight_layout(rect=(0, 0, 1, 0.94))
-fig.savefig(OUT / "gain.pdf")
+
+
+def gains(name, panels, label):
+    """panels: [(title, {product: (LoupeAD draws, our draws)})]; one line per product, LoupeAD against ours."""
+    n = [len(p) for _, p in panels]
+    fig, ax = plt.subplots(len(n), 1, figsize=(3.3, 0.9 + 0.27 * sum(n)), sharex=True, gridspec_kw={"height_ratios": n})
+    for a, (t, p) in zip(ax, panels):
+        cs = sorted(p, key=lambda c: p[c][1].mean())
+        for i, c in enumerate(cs):
+            x, y = p[c]
+            a.plot([x.mean(), y.mean()], [i, i], "-", lw=1.5, color="#c9c9c9", zorder=1)
+            for v, col in ((x, ORANGE), (y, BLUE)):
+                a.plot(v, [i] * 3, "|", ms=5, mew=0.8, color=col, alpha=0.7)
+                a.plot(v.mean(), i, "o", ms=6, color=col, mec="white", zorder=3)
+        a.set_yticks(range(len(cs)), cs)
+        a.set_ylim(-0.6, len(cs) - 0.4)
+        a.set_title(t, fontsize=8.5, loc="left")
+        a.grid(axis="x", lw=0.4, color="#e5e5e5")
+    ax[-1].set_xlabel("Image AUROC (%), 4 good photos")
+    fig.legend([plt.Line2D([], [], marker="o", ls="", color=c, mec="white") for c in (ORANGE, BLUE)], ["LoupeAD", label], loc="upper center", ncol=2, frameon=False, fontsize=8)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(OUT / name)
+
+
+gains("gain.pdf", [(t, {c: (cell(d, c, 4, "LoupeAD"), cell(d, c, 4, "final")) for c in active[d]}) for d, t in (("visa", "VisA (development)"), ("ad2", "MVTec AD 2 (confirmation)"))], "Peers + LoupeAD")
+
+# position comparison on rigid parts: VisA boards (development), Real-IAD (confirmation)
+RIG = ("LoupeAD", "aligned", "final")
+rig = {d: load(f"rigid_{d}") for d in ("visa", "realiad")}
+rc = lambda d, c, k, m, q=0: np.array([rig[d][c][f"{k},{s}"][m][q] for s in range(3)])
+rows = []
+for d, title in (("visa", "VisA (development)"), ("realiad", "Real-IAD (confirmation)")):
+    rows.append(("\\midrule " if rows else "") + f"\\multicolumn{{8}}{{l}}{{\\emph{{{title}}}}}\\\\")
+    for cs, name in [([c], tex(c)) for c in rig[d]] + [(list(rig[d]), f"Mean of {len(rig[d])}")]:
+        v = [np.mean([rc(d, c, 4, m) for c in cs]) for m in RIG] + [np.mean([rc(d, c, 4, m, q) for c in cs]) for q in (2, 3) for m in ("LoupeAD", "final")]
+        rows.append(name + " & " + " & ".join(f"{x:.1f}" for x in v) + " \\\\")
+write("rigid.tex", rows)
+gains("rigid.pdf", [(t, {c: (rc(d, c, 4, "LoupeAD"), rc(d, c, 4, "final")) for c in rig[d]}) for d, t in (("visa", "VisA (development)"), ("realiad", "Real-IAD (confirmation)"))], "Position + LoupeAD")
+both = {k: np.mean([rc("visa", c, k, "final") if c in rig["visa"] else cell("visa", c, k, "final") for c in fs["visa"]], 0) for k in (1, 2, 4)}
+write("sota_all.tex", ["Peers + position + LoupeAD & " + " & ".join(pm(v) for v in both.values()) + " \\\\"])
+rm = lambda d, m, k=4: f"{np.mean([rc(d, c, k, m) for c in rig[d]]):.1f}"
+write("rigid_macros.tex", [f"\\newcommand{{\\{n}}}{{{v}}}" for n, v in (
+    *((f"{a}{b}", rm(d, m)) for d, a in (("visa", "board"), ("realiad", "iad")) for m, b in zip(RIG, ("Loupe", "Alone", "Final"))),
+    ("iadLoupeOne", rm("realiad", "LoupeAD", 1)), ("iadFinalOne", rm("realiad", "final", 1)),
+    *((f"visaAll{w}", f"{both[k].mean():.1f}") for k, w in ((1, "One"), (2, "Two"), (4, "Four"))))])
+print((OUT / "rigid.tex").read_text(), (OUT / "rigid_macros.tex").read_text(), (OUT / "sota_all.tex").read_text())
+d = np.mean([rc("realiad", c, 4, "final") - rc("realiad", c, 4, "LoupeAD") for c in rig["realiad"]], 0)
+print("Real-IAD difference per draw", d.round(2), "without switch", np.mean([rc("realiad", c, 4, "final").mean() - rc("realiad", c, 4, "LoupeAD").mean() for c in rig["realiad"] if c != "switch"]).round(2))
 
 # method illustration: one photo, distance to the references alone and with the peers
 z = np.load(ROOT / "results/figure_peers.npz")

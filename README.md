@@ -222,6 +222,7 @@ Misure su foto intere, senza ingrandimento e senza il punteggio dell'ultimo stra
 | Sottospazi locali, come [LocalSubspaceAD](https://arxiv.org/abs/2611.32424) | Da soli peggio della memoria (92,3 contro 94,3). Sommati +0,65, ma quasi solo sui maccheroni, già risolti dall'ingrandimento: scartati |
 | Fine-tuning di DINOv3 su molti prodotti (LoRA) | +3 punti su VisA, nessun vantaggio dimostrato su VIADUCT: resta un'[opzione](#fine-tuning-come-adattarlo) |
 | Pezzi uguali nella stessa foto come riferimento l'uno dell'altro, con 1-4 foto buone, combinati con [LoupeAD](https://arxiv.org/abs/2612.35470) | Su VisA a 4 foto da 96,4 a 97,2 di AUROC. Su [MVTec AD 2](docs/verifica-ad2.md), con regole fissate prima, **non confermato**: la media sale ma il riso perde 6,5 punti e i pezzi vicini in sé non aiutano. Non è nell'app |
+| Pezzi rigidi: allineare la foto al riferimento e confrontare solo la stessa posizione, combinato con LoupeAD | Sulle 4 schede di VisA a 4 foto da 95,6 a 97,4 di AUROC. Su [Real-IAD](docs/verifica-realiad.md), con regole pubblicate prima, **non confermato**: scende da 94,8 a 93,2. Su [MVTec AD](docs/verifica-mvtec.md) la regola non si attiva. Non è nell'app |
 | Foto ruotate o specchiate nella memoria | Nessun guadagno: scartata |
 | Ingrandire anche il pezzo singolo | Nessun guadagno: scartata |
 
@@ -316,6 +317,8 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 | `qc/finetune.py` | Esperimento: riaddestrare gli ultimi strati di DINOv3 |
 | `qc/lora.py`, `qc/lora_test.py` | Fine-tuning di DINOv3 su molti prodotti e suo test |
 | `qc/subspace.py` | Esperimento: sottospazi locali |
+| `qc/peers.py`, `qc/multi.py` | Esperimento: pezzi uguali nella stessa foto come riferimento |
+| `qc/aligned.py`, `qc/rigid_report.py` | Esperimento: confronto per posizione sui pezzi rigidi |
 | `paper/` | Paper in LaTeX; `make_assets.py` genera tabelle e figure da `results/` |
 | `qc/inspect.py` | Crea il modello finale e ispeziona foto |
 | `qc/sheet.py` | Genera il foglio di esempi |
@@ -328,4 +331,4 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 - **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature e `base/lora.pt` ne modifica gli ultimi strati, perciò sono accompagnati da una [copia della licenza](base/LICENSE-DINOv3.md). Sono anche su [Hugging Face](https://huggingface.co/emanuelediluzio/occhiolino).
 - **DINOv2:** Apache 2.0.
 - **LoupeAD:** MIT. Le estrazioni delle foto di riferimento in `benchmarks/` vengono dal [suo repository](https://github.com/kaigeliang/LoupeAD), con una [copia della licenza](benchmarks/LICENSE-LoupeAD). Il suo codice non è in questo repo.
-- **MVTec AD e MVTec AD 2:** CC BY-NC-SA 4.0, solo per usi non commerciali. Usati per le misure; le foto non sono in questo repo.
+- **MVTec AD, MVTec AD 2 e Real-IAD:** CC BY-NC-SA 4.0, solo per usi non commerciali. Usati per le misure; le foto non sono in questo repo.

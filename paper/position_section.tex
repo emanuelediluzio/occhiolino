@@ -1,0 +1,25 @@
+\section{Comparing the same position on rigid parts}\label{sec:position}
+\paragraph{Idea.} On a circuit board each component has its place. Nearest-neighbour methods ignore it: a patch is accepted if something similar exists anywhere on a good board. We therefore align each photo with a reference and compare every patch only with patches near the same position.
+
+\paragraph{Method.} SIFT keypoints~\citep{sift} and a homography map each photo onto the first reference, which also removes rotations. The region of the part, found as in Section~\ref{sec:method}, is resampled to 1280 pixels on its long side. With features from block 10 of DINOv3 ViT-B/16, each patch takes the smallest cosine distance from the references within four patches of its position, and the photo takes the mean of its top 1\%. This is combined with LoupeAD by geometric mean, as in Section~\ref{sec:peers}. The rule activates when the references align with one another: a median of at least 50 consistent matches over their pairs or, with a single reference, between it and the 20 calibration photos.
+
+Rotation needs care. On pcb1 most defective boards, but also some good ones, are photographed upside down. A positional method without alignment would be rewarded for detecting the orientation. After alignment the gain on pcb1 also holds among boards with the same orientation.
+
+\paragraph{VisA.} Variants were chosen on one half of the test photos of the four boards and checked on the other, where AUROC at $K=4$ rises from 95.5 to 97.4. On all their test photos it rises from \boardLoupe{} to \boardFinal{} (Table~\ref{tab:rigid}), and fewer defects are missed with fewer good parts rejected. Together with the peers, the mean over the 12 products reaches \visaAllOne, \visaAllTwo{} and \visaAllFour{} with one, two and four photos (Table~\ref{tab:sota}). These are higher than every published value we found.
+
+\paragraph{New products: the criterion is not met.} Method, rule and success criterion, the same as in Section~\ref{sec:peers}, were written down and committed before each test; for Real-IAD they were also published first. On MVTec AD~\citep{mvtecad} the rule never activates with four photos, so that test is uninformative. On Real-IAD~\citep{realiad} (single top view, official split) it activates on eight of 30 products, for which we ran LoupeAD on the same photos. The mean AUROC \emph{falls} from \iadLoupe{} to \iadFinal{} with four photos, and from \iadLoupeOne{} to \iadFinalOne{} with one. It falls in every draw at $K=4$, and only the USB adaptor does not get worse (Figure~\ref{fig:rigid}).
+
+\paragraph{What went wrong.} We looked at the aligned photos afterwards. Alignment itself almost always succeeds. On white backgrounds, however, the segmentation keeps only part of the product: of the switch it keeps the red button and discards the black body, so defects there cannot be seen. That is a flaw of our method, not bad luck, but it is not the whole story. Without the switch the mean still falls by 0.8 points, and phone battery and toy, which are framed correctly, do not improve. On Real-IAD, LoupeAD alone is simply the better detector.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption{Position comparison, $K=4$, mean of three draws. A: LoupeAD, B: position alone, C: both. Audiojack activates in one draw of three; in the others LoupeAD counts in every column.}\label{tab:rigid}
+\begin{tabular}{lrrrrrrr}\toprule
+& \multicolumn{3}{c}{Image AUROC} & \multicolumn{2}{c}{Missed} & \multicolumn{2}{c}{Rejected}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Product & A & B & C & A & C & A & C\\ \midrule
+\tabinput{generated/rigid.tex}
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{generated/rigid}
+\caption{Position comparison against LoupeAD on the same photos. Every VisA board improves; on Real-IAD almost every product gets worse. Dots are means, ticks the three draws.}\label{fig:rigid}
+\end{figure}
