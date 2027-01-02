@@ -45,10 +45,11 @@ def apart(a, b):
     return a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
 
 
-def run(enc, cat, k, limit=None):
+def run(enc, cat, k, limit=None, seeds=(0, 1, 2), fast=False):
     root = fs.photo_root(cat)
     train, test = fs.official(cat)
-    D = fs.draws(cat, [k])
+    D = {c: v for c, v in fs.draws(cat, [k]).items() if c[1] in seeds}
+    tag = "" if len(seeds) == 3 else "_s" + "".join(map(str, seeds))
     queries = train[:fs.N_CAL] + [t[0] for t in test]
     y = np.array([False] * fs.N_CAL + [t[1] for t in test])
     if limit:
@@ -67,20 +68,26 @@ def run(enc, cat, k, limit=None):
             return b, f.unflatten(0, (len(b), 8))                       # finestre, 8, 1024, d
         bank = torch.cat([look(r)[1].flatten(0, 2) for r in refs])
         t, out = time.time(), []
-        for i, p in enumerate(queries):
-            b, f = look(p)
-            ref = fs.nearest(f[:, 0].flatten(0, 1), bank).view(len(b), -1)
+        def score(b, f, near):
+            ref = near(f[:, 0].flatten(0, 1), bank).view(len(b), -1)
             both = ref.clone()
             for j in range(len(b)):
                 far = [m for m in range(len(b)) if apart(b[j], b[m])]
                 if far:
-                    both[j] = torch.minimum(ref[j], fs.nearest(f[j, 0], f[far].flatten(0, 2)))
-            out.append([x.topk(10, -1).values.mean(-1).max().item() for x in (ref, both)])
+                    both[j] = torch.minimum(ref[j], near(f[j, 0], f[far].flatten(0, 2)))
+            return [x.topk(10, -1).values.mean(-1).max().item() for x in (ref, both)]
+        for i, p in enumerate(queries):
+            b, f = look(p)
+            out.append(score(b, f, fs.nearest_fast if fast else fs.nearest))
+            if fast and i < 3:                                          # stessi punteggi del calcolo esatto, altrimenti si ferma
+                gap = np.abs(np.subtract(out[-1], score(b, f, fs.nearest))).max()
+                print(f"  {cat} {cell} scarto dal calcolo esatto {gap:.1e}", flush=True)
+                assert gap < 2e-4, gap
             if i in (4, 49) or i % 100 == 99:
                 print(f"  {cat} {cell} {i + 1}/{len(queries)} {len(b)} finestre {(time.time() - t) / (i + 1):.2f} s/foto", flush=True)
         cells.append(cell), sides.append(side), rows.append(out)
         fs.OUT.mkdir(parents=True, exist_ok=True)
-        np.savez(fs.OUT / f"multi_{cat.replace(':', '_')}{'_prova' if limit else ''}.npz", score=np.array(rows), y=y, path=queries, cells=cells, side=sides,
+        np.savez(fs.OUT / f"multi_{cat.replace(':', '_')}{tag}{'_prova' if limit else ''}.npz", score=np.array(rows), y=y, path=queries, cells=cells, side=sides,
                  names=["solo riferimenti", "con i vicini"])
         del bank
 
@@ -90,11 +97,13 @@ def main():
     ap.add_argument("categories", nargs="+")
     ap.add_argument("--shots", type=int, default=4)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
+    ap.add_argument("--fast", action="store_true", help="vicino cercato in mezza precisione, distanza esatta")
     a = ap.parse_args()
     fs.BLOCKS = (9,)
     enc = fs.Encoder(fast=True)
     for cat in a.categories:
-        run(enc, cat, a.shots, a.limit)
+        run(enc, cat, a.shots, a.limit, tuple(a.seeds), a.fast)
 
 
 if __name__ == "__main__":

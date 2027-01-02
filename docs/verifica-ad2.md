@@ -29,3 +29,13 @@ Il risultato è positivo se la media supera LoupeAD e nessuno dei prodotti perde
 Si riportano comunque tutti i numeri, anche quelli negativi, e la versione senza vicini.
 
 **Una volta sola.** Dopo la verifica il metodo non si cambia usando questi risultati.
+
+**Interruzione (2 gennaio 2027, prima di calcolare qualsiasi risultato).** Kaggle ha fermato il calcolo al limite di 12 ore.
+Erano completi: LoupeAD su tutti gli 8 prodotti; il nostro metodo su walnuts e rice (ogni estrazione in cui la regola si
+attiva) e su due estrazioni di fabric; can e wallplugs, dove la regola non si attiva mai. Mancavano la terza estrazione di
+fabric e il controllo su fruit_jelly, sheet_metal e vial. Si rilancia solo la parte mancante, con lo stesso metodo: cambia
+solo la ricerca del vicino, fatta in mezza precisione e con la distanza ricalcolata in piena precisione. Il programma
+confronta i punteggi con il calcolo esatto sulle prime tre foto e si ferma se differiscono di più di 0,0002.
+
+Le attivazioni sono diverse da quelle previste: non si attiva su wallplugs e si attiva su fabric, che non contiene pezzi
+separati. Le regole non cambiano: fabric conta fra i prodotti dove la regola si attiva.

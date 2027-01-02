@@ -106,6 +106,20 @@ def nearest(q, bank, chunk=65536, rows=8192):
     return (1 - best).clamp_min(0)
 
 
+@torch.inference_mode()
+def nearest_fast(q, bank, chunk=65536, rows=8192):
+    """Come nearest, ma cerca il vicino in mezza precisione e ne ricalcola la distanza in piena precisione (GPU NVIDIA)."""
+    out = []
+    for x in q.split(rows):
+        full, best = x.float(), torch.full((len(x),), -1.0, device=q.device)
+        for i in range(0, len(bank), chunk):
+            b = bank[i:i + chunk].half()
+            j = (x.half() @ b.T).argmax(1)
+            best = torch.maximum(best, (full * bank[i:i + chunk][j].float()).sum(1))
+        out.append(best)
+    return (1 - torch.cat(out)).clamp_min(0)
+
+
 def run_pieces(enc, cat, shots, limit=None):
     root = visa_root()
     train, test = official(cat)
