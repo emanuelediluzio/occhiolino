@@ -20,7 +20,19 @@ A patch is suspicious only if neither the references nor the peers contain anyth
 
 \paragraph{Protocol.} On VisA we use the official one-class test split (2{,}162 photos, 12 products) and the reference draws published with LoupeAD: $K\in\{1,2,4\}$ good photos, three draws. LoupeAD is run by us with the authors' released detector on the same photos. Missed and rejected use the 95th percentile of 20 further good photos as threshold. The block, the use of the minimum, the share of patches and the combination were chosen on one half of the test photos of the three VisA products with a constant number of pieces. VisA is thus development data for our method, as its authors state it is for LoupeAD.
 
-For confirmation we use MVTec AD 2~\citep{mvtecad2}, whose test photos we had not used before; we had looked only at 18 good training photos, to see whether the rule activates. Method, products, draws and success criterion were written down and committed before the run: on the products where the rule activates, a mean AUROC above LoupeAD at $K=4$, with no product losing more than two points. We ran it once, on the public test photos of all eight products.
+For confirmation we use MVTec AD 2~\citep{mvtecad2}, whose test photos we had not used before; we had looked only at 18 good training photos, to see whether the rule activates. Method, products, draws and success criterion were written down and committed before the run: on the products where the rule activates, a mean AUROC above LoupeAD at $K=4$, with no product losing more than two points. We computed the results once, on the public test photos of all eight products. The run was interrupted by a time limit and only the missing part was completed, before any score was examined.
+
+\paragraph{VisA.} At $K=4$ the mean AUROC over 12 products rises from \visaLoupe{} to \visaOurs{} (Table~\ref{tab:sota}, Figure~\ref{fig:sota}), and from \visaActLoupe{} to \visaActFinal{} on the four products where the rule activates. The gain is positive in every draw. The largest is on macaroni2, from 88.8 to 95.5. Peers add to magnification: over the piece score with references only, they gain 2.0 points with one photo and 0.6 with four, as one would expect if they stand in for missing references. On the same four products missed parts fall from 32.7\% to 12.6\%, while rejected parts rise from 4.6\% to 7.7\%.
+
+Our mean is above the highest 4-shot value we found in the literature, 96.9 for VerdictAD~\citep{verdictad}. We do not read this as a new state of the art. The margin is close to the spread between draws, the draws are not the same, and VisA is where our method was designed. With one and two photos VerdictAD remains ahead. In those settings we ran only the cropped version, so capsules counts as LoupeAD.
+
+\paragraph{MVTec AD 2: the criterion is not met.} On the four products where the rule activates, the mean AUROC rises from \adtwoActLoupe{} to \adtwoActFinal{} (Table~\ref{tab:peers}, Figure~\ref{fig:gain}), and is higher in every draw. But rice loses 6.5 points, more than the two we had allowed, so by our own rule the confirmation fails. Three further observations matter more than the mean.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Peers do not transfer.} The piece score is \emph{better without them}, \adtwoActRefs{} against \adtwoActPeers, and this holds in all three draws. What helps here is looking closely, not comparing pieces with each other.
+\item \textbf{The rule activates where it should not.} It was meant for photos of several pieces. It missed wall plugs, which it was expected to find, and fired on fabric and sheet metal, which contain no pieces. The largest gain, on fabric (54.3 to 70.7), therefore comes from small windows on a texture, not from our idea.
+\item \textbf{On true piece products the result is mixed}: walnuts gain 1.4 points, rice loses 6.5. Grains of rice are small and overlap; a possible explanation, which we have not tested, is that windows then differ from one another for harmless reasons.
+\end{itemize}
+Had we stopped at VisA, we would have reported peers as a general improvement. As in Section~\ref{sec:lora}, a gain measured where a method was designed did not survive a new dataset.
 
 \begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Image AUROC on VisA with $K$ good photos: mean and standard deviation over draws. Top: as published, each with its own draws and backbone. Bottom: our runs, on identical photos.}\label{tab:sota}
@@ -32,7 +44,7 @@ For confirmation we use MVTec AD 2~\citep{mvtecad2}, whose test photos we had no
 \bottomrule\end{tabular}\end{table}
 
 \begin{table*}[t]\centering\small
-\caption{Products on which the rule activates, $K=4$, mean of three draws. LoupeAD and our method see the same photos. ``References'' is the piece score without peers.}\label{tab:peers}
+\caption{Products on which the rule activates, $K=4$, mean of three draws. LoupeAD and our method see the same photos. ``References'' is the piece score without peers. On rice and walnuts the rule activates in two draws out of three; in the other, LoupeAD counts in every column.}\label{tab:peers}
 \begin{tabular}{lrrrrrrrr}\toprule
 & \multicolumn{4}{c}{Image AUROC} & \multicolumn{2}{c}{Missed} & \multicolumn{2}{c}{Rejected}\\ \cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
 Product & LoupeAD & References & + peers & + LoupeAD & LoupeAD & Ours & LoupeAD & Ours\\ \midrule
@@ -41,7 +53,7 @@ Product & LoupeAD & References & + peers & + LoupeAD & LoupeAD & Ours & LoupeAD 
 
 \begin{figure}[t]\centering
 \includegraphics[width=\columnwidth]{generated/sota}
-\caption{VisA against the number of good photos. Grey: published values. VisA is development data for our method.}\label{fig:sota}
+\caption{VisA against the number of good photos. Grey: published values, each with its own draws. VisA is development data for our method.}\label{fig:sota}
 \end{figure}
 
 \begin{figure}[t]\centering

@@ -221,6 +221,7 @@ Misure su foto intere, senza ingrandimento e senza il punteggio dell'ultimo stra
 | Risoluzione 1,5× e memoria senza limite di dimensione | Differenze sotto 1 punto sulla configurazione scelta: scartate |
 | Sottospazi locali, come [LocalSubspaceAD](https://arxiv.org/abs/2611.32424) | Da soli peggio della memoria (92,3 contro 94,3). Sommati +0,65, ma quasi solo sui maccheroni, già risolti dall'ingrandimento: scartati |
 | Fine-tuning di DINOv3 su molti prodotti (LoRA) | +3 punti su VisA, nessun vantaggio dimostrato su VIADUCT: resta un'[opzione](#fine-tuning-come-adattarlo) |
+| Pezzi uguali nella stessa foto come riferimento l'uno dell'altro, con 1-4 foto buone, combinati con [LoupeAD](https://arxiv.org/abs/2612.35470) | Su VisA a 4 foto da 96,4 a 97,2 di AUROC. Su [MVTec AD 2](docs/verifica-ad2.md), con regole fissate prima, **non confermato**: la media sale ma il riso perde 6,5 punti e i pezzi vicini in sé non aiutano. Non è nell'app |
 | Foto ruotate o specchiate nella memoria | Nessun guadagno: scartata |
 | Ingrandire anche il pezzo singolo | Nessun guadagno: scartata |
 

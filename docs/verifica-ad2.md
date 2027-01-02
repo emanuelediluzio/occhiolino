@@ -39,3 +39,19 @@ confronta i punteggi con il calcolo esatto sulle prime tre foto e si ferma se di
 
 Le attivazioni sono diverse da quelle previste: non si attiva su wallplugs e si attiva su fabric, che non contiene pezzi
 separati. Le regole non cambiano: fabric conta fra i prodotti dove la regola si attiva.
+
+## Esito (2 gennaio 2027): non confermato
+
+AUROC per foto, 4 foto buone, media di 3 estrazioni. Dati in `results/sota_ad2.json`.
+
+| Prodotto | Estrazioni attive | LoupeAD | Pezzi, solo riferimenti | Pezzi con i vicini | Punteggio finale |
+|---|---|---|---|---|---|
+| fabric | 3 su 3 | 54,3 | 80,6 | 81,4 | 70,7 |
+| rice | 2 su 3 | 69,2 | 61,3 | 61,4 | 62,7 |
+| sheet_metal | 3 su 3 | 87,3 | 92,5 | 86,2 | 92,4 |
+| walnuts | 2 su 3 | 86,6 | 89,4 | 87,8 | 88,0 |
+| **Media dove si attiva** | | **74,4** | **81,0** | **79,2** | **78,5** |
+| Media degli 8 prodotti | | 71,2 | 74,5 | 73,7 | 73,3 |
+
+La media supera LoupeAD, ma il riso perde 6,5 punti e il limite era 2: il criterio **non è soddisfatto**. Su questi prodotti
+i vicini peggiorano il punteggio dei pezzi; il guadagno viene dalle finestre piccole, soprattutto su fabric, che non ha pezzi.
