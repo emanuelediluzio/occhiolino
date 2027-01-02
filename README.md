@@ -327,3 +327,5 @@ Per la prova sui prodotti nuovi, scarica da [VIADUCT](https://fordatis.fraunhofe
 - **VIADUCT:** Fraunhofer, CC BY 4.0. Usato solo per le misure; le foto non sono in questo repo.
 - **DINOv3:** [licenza Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-license). I pesi di DINOv3 non sono in questo repo. `base/base.pt` è una testa addestrata sulle sue feature e `base/lora.pt` ne modifica gli ultimi strati, perciò sono accompagnati da una [copia della licenza](base/LICENSE-DINOv3.md). Sono anche su [Hugging Face](https://huggingface.co/emanuelediluzio/occhiolino).
 - **DINOv2:** Apache 2.0.
+- **LoupeAD:** MIT. Le estrazioni delle foto di riferimento in `benchmarks/` vengono dal [suo repository](https://github.com/kaigeliang/LoupeAD), con una [copia della licenza](benchmarks/LICENSE-LoupeAD). Il suo codice non è in questo repo.
+- **MVTec AD e MVTec AD 2:** CC BY-NC-SA 4.0, solo per usi non commerciali. Usati per le misure; le foto non sono in questo repo.
