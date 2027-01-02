@@ -31,11 +31,15 @@ OUT = ROOT / "cache/fewshot"
 
 
 def photo_root(cat):
-    return ROOT / "data/ad2" / cat[4:] if cat.startswith("ad2:") else visa_root()
+    return ROOT / "data/ad2" / cat[4:] if cat.startswith("ad2:") else ROOT / "data/mvtec" if cat.startswith("mv:") else visa_root()
 
 
 def official(cat):
-    """(buone di addestramento, foto di test, etichette): split 1cls di VisA, oppure train e test_public di MVTec AD 2."""
+    """(buone di addestramento, foto di test, etichette): split 1cls di VisA, MVTec AD (mv:), oppure train e test_public di MVTec AD 2 (ad2:)."""
+    if cat.startswith("mv:"):
+        root, c = photo_root(cat), cat[3:]
+        ls = lambda d: sorted(str(p.relative_to(root)) for p in (root / c / d).rglob("*.png"))
+        return ls("train/good"), [(p, not p.startswith(f"{c}/test/good/"), "") for p in ls("test")]
     if cat.startswith("ad2:"):
         root = photo_root(cat)
         ls = lambda d: sorted(str(p.relative_to(root)) for p in (root / d).glob("*.png"))
@@ -51,8 +55,8 @@ def draws(cat, shots):
     if cat.startswith("ad2:"):                                          # stesse regole: mai le 20 foto di calibrazione
         pool = official(cat)[0][N_CAL:]
         return {(k, s): random.Random(f"{cat} {k} {s}").sample(pool, k) for k in shots for s in range(3)}
-    d = json.load(open(ROOT / "benchmarks/visa_loupead_draws.json"))
-    refs = d["classes"][cat]["references"]
+    d = json.load(open(ROOT / f"benchmarks/{'mvtec' if cat.startswith('mv:') else 'visa'}_loupead_draws.json"))
+    refs = d["classes"][cat.removeprefix("mv:")]["references"]
     return {(k, s): r for (k, s), r in zip(map(tuple, d["cells"]), refs) if k in shots}
 
 

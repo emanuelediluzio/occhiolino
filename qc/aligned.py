@@ -7,6 +7,7 @@ e un confronto per posizione senza raddrizzare premierebbe l'orientamento invece
 Salva per ogni foto il punteggio (media delle patch peggiori) per gruppo di blocchi, raggio in patch e quota di patch.
 """
 import argparse
+import itertools
 import time
 
 import cv2
@@ -20,7 +21,7 @@ BLOCKS = (6, 7, 8, 9, 10, 11, 12)                                       # per DI
 GROUPS = ((6,), (7,), (8,), (9,), (10,), (11,), (12,), (8, 9, 10), (9, 10, 11), (10, 12), (6, 7, 8, 9, 10, 11, 12))
 TOP = (0.0005, 0.001, 0.003, 0.01, 0.03)
 RADII = (0, 1, 2, 4, 8, None)                                           # None = tutta la foto
-LONG, MARGIN, MIN_INLIERS = 1280, 0.06, 25
+LONG, MARGIN, MIN_INLIERS, RIGID = 1280, 0.06, 25, 50
 
 
 def sift(im):
@@ -43,6 +44,13 @@ def homography(a, b):
     ok = ok.ravel() > 0
     H, ok2 = cv2.findHomography(p[ok], q[ok], cv2.RANSAC, 5)
     return H, int(ok2.sum()) if H is not None else 0, float(np.degrees(np.arctan2(S[1, 0], S[0, 0])))
+
+
+def rigid(refs, cal, keys):
+    """Pezzo rigido se le foto buone si sovrappongono: mediana delle corrispondenze coerenti fra le coppie di riferimenti
+    (con un solo riferimento: fra lui e le foto di calibrazione) almeno RIGID."""
+    pairs = list(itertools.combinations(refs, 2)) or [(c, refs[0]) for c in cal]
+    return float(np.median([homography(keys[a], keys[b])[1] for a, b in pairs]))
 
 
 def frame(path):
@@ -83,8 +91,12 @@ def run(enc, cat, shots, limit=None, name="aligned"):
         queries, y = [queries[i] for i in keep], y[keep]
     D = fs.draws(cat, shots)
     keys = {p: sift(fs.open_rgb(root / p)) for p in {r for v in D.values() for r in v} | set(queries)}
-    dist, inl, rot, shapes = [], [], [], []
+    dist, inl, rot, shapes, done = [], [], [], [], []
     for cell, refs in D.items():
+        m = rigid(refs, [p for p in train[:fs.N_CAL] if p in keys], keys)
+        print(f"{cat} {cell}: corrispondenze {m:.0f}, {'rigido' if m >= RIGID else 'non attiva'}", flush=True)
+        if m < RIGID:
+            continue
         T, size = frame(root / refs[0])
         def warped(p):
             H, n, a = (np.eye(3), 9999, 0.0) if p == refs[0] else homography(keys[p], keys[refs[0]])
@@ -101,10 +113,10 @@ def run(enc, cat, shots, limit=None, name="aligned"):
                       summary(torch.stack([local(f[0], b, shape) for f, b in zip(enc([v]), bank)])))
             if i in (4, 49) or i % 100 == 99:
                 print(f"  {i + 1}/{len(queries)} {(time.time() - t) / (i + 1):.2f} s/foto", flush=True)
-        dist.append(np.stack(D_)), inl.append(I_), rot.append(R_), shapes.append(shape)
+        dist.append(np.stack(D_)), inl.append(I_), rot.append(R_), shapes.append(shape), done.append(cell)
         fs.OUT.mkdir(parents=True, exist_ok=True)
-        np.savez(fs.OUT / f"{name}_{cat}{'_prova' if limit else ''}.npz", score=np.stack(dist), inliers=inl, rotation=rot, shape=shapes, y=y, path=queries,
-                 cells=list(D)[:len(dist)], groups=[str(g) for g in GROUPS], top=TOP, radii=[-1 if r is None else r for r in RADII])
+        np.savez(fs.OUT / f"{name}_{cat.replace(':', '_')}{'_prova' if limit else ''}.npz", score=np.stack(dist), inliers=inl, rotation=rot, shape=shapes, y=y, path=queries,
+                 cells=done, groups=[str(g) for g in GROUPS], top=TOP, radii=[-1 if r is None else r for r in RADII])
 
 
 def main():
